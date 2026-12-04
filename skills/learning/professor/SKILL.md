@@ -21,8 +21,10 @@ session; the directory you run in is the **teaching workspace** that carries
 everything between sessions. Each session moves one **lesson** forward. A
 lesson is one idea and one project milestone, taught in three parts:
 
-1. **Lecture**: a deck of ten to fifteen slides. The canvas shows a picture
-   that builds one piece at a time; the transcript beneath says what a clear,
+1. **Lecture**: a deck of twelve to eighteen slides that teaches the
+   lesson's concepts: for each one, why it is needed, what it is in plain
+   words, an example, and what it is not. The canvas shows a picture that
+   builds one piece at a time; the transcript beneath says what a clear,
    warm lecturer would say. The deck pauses on predict slides, where the
    learner answers in chat before the reveal.
 2. **Lab**: a page that builds the next slice of the course project in small
@@ -44,8 +46,10 @@ Reference beside this file. Read each when a step names it.
 - [VOICE.md](VOICE.md): how lectures and labs read, with before/after examples.
 - [DOMAINS.md](DOMAINS.md): the five subject lenses (what counts as a primary
   source, a project, a lab, and verification), and how to propose a project.
-- [LESSON-PLAN.md](LESSON-PLAN.md): the plan written before anything is built.
-- [LECTURE.md](LECTURE.md): the lecture's arc, slide by slide.
+- [LESSON-PLAN.md](LESSON-PLAN.md): the plan written before anything is
+  built, including the concept inventory.
+- [LECTURE.md](LECTURE.md): how a concept is explained, and the lecture's
+  arc, slide by slide.
 - [LAB.md](LAB.md): the lab's shape and its HTML components.
 - [OFFICE-HOURS.md](OFFICE-HOURS.md): questions, predictions, teach-backs,
   pace.
@@ -142,8 +146,10 @@ the first lesson.
 2. **Research.** Brief the `research` skill for each question the lesson
    depends on (at most three agents, in the background), with notes going to
    `research/NNNN-<slug>.md`. Every brief asks for the **For teaching**
-   section of the research note: the core idea in one sentence, the common
-   misconceptions, a concrete example that shows it, and what can wait. While
+   section of the research note: the core idea in one sentence, the key
+   terms as the sources define them, the common misconceptions, a concrete
+   example that shows it, what the idea is most often confused with, and
+   what can wait. While
    they run, read the learner's records and the previous lesson. Add good
    sources to `RESOURCES.md`, and set the lesson to `researched` in
    `SYLLABUS.md`. Done when every question has a note and the lesson's idea is
@@ -152,7 +158,9 @@ the first lesson.
 3. **Plan.** Write `lessons/NNNN-<slug>/plan.md` per LESSON-PLAN.md, then run
    PEDAGOGY.md's plan checklist against it and fix what fails. The plan
    decides everything the lecture and lab will contain, including what is
-   deferred and where it goes. Send the learner the plan's first three lines
+   deferred and where it goes. Its concept inventory lists every term the
+   lecture will say; with more than three `new` concepts, split the lesson
+   and tell the learner why. Send the learner the plan's first three lines
    (objective, hook, milestone) so they can redirect early, and carry on.
    Done when every checklist item passes.
 
@@ -164,8 +172,11 @@ the first lesson.
 
 5. **Lecture.** With the `slides` skill, build `lecture.html` along
    LECTURE.md's arc, in VOICE.md's voice, from the plan and the verified
-   values. Run its checker and look at every screenshot. Done when it prints
-   `Clean.` and every screenshot has been viewed after the last fix.
+   values. Write the transcript of each concept segment first, as an
+   explanation that would stand without the project, then add the canvas.
+   Run its checker and look at every screenshot. Done when it prints
+   `Clean.`, every screenshot has been viewed after the last fix, and every
+   row of the concept inventory is handled as its status says.
 
 6. **Lab.** Write `build/lab.tpl.html` from `assets/lab-template.html` per
    LAB.md, and assemble `lab.html` with `fact-check`'s `assemble.py
@@ -175,12 +186,14 @@ the first lesson.
    has been viewed.
 
 7. **Cold read.** Run REVIEW.md: a fresh agent that has never seen the plan
-   reads the lecture transcript and the lab as the learner would, with only
-   `MISSION.md`'s starting point for background, and reports every place it
-   got lost. Fix every blocking finding, rebuild, re-check. Done when the
+   audits every term in the lecture transcript, says back the concepts it
+   found there, and then reads the lecture and the lab as the learner would,
+   reporting every place it got lost. Fix every blocking finding, rebuild, re-check. Done when the
    second read finds nothing blocking.
 
-8. **Deliver.** Set the lesson to `lectured` in `SYLLABUS.md`. In chat, in at
+8. **Deliver.** Set the lesson to `lectured` in `SYLLABUS.md`, and through
+   `learner` add the lesson's `new` concepts to `GLOSSARY.md` as introduced,
+   with the definitions the lecture used. In chat, in at
    most five lines: what the lesson is for, the path to `lecture.html` (open
    it in a browser; arrow keys step through; `h` shows the handout), that
    predict slides are answered here in chat, and that the lab is ready at
@@ -195,7 +208,7 @@ the lab, set the status to `lab`.
    If it misses, say what is missing, reteach that part in a few sentences,
    and ask again once. Then, through `learner`: write the learning records the
    evidence supports (predictions, teach-back, challenges done), add the
-   lesson's practice prompts, promote glossary terms they used correctly, set
+   lesson's practice prompts, mark as owned the glossary terms they used correctly, set
    the lesson `done`, revise the next syllabus rows against what you learned,
    and log the session in `NOTES.md`. Leave files uncommitted unless
    `NOTES.md` says otherwise. If the session started from a detour brief and
@@ -225,16 +238,25 @@ plan's parking lot says which.
 
 - **Never teach from memory.** Facts come from sources in `RESOURCES.md`,
   checked through `research`; code, outputs, and numbers come from `build/`.
-- **One idea, one milestone.** A lesson that needs two ideas is two lessons.
+- **One idea, one milestone.** A lesson that needs two ideas is two lessons,
+  and so is one with more than three new concepts.
 - **Concrete, then picture, then name.** No term, rule, or abstraction before
   the example that makes the learner want it.
+- **A name is not teaching.** Every new concept is explained: why it is
+  needed, what it is in plain words, an example, what it is not. Every other
+  term the lecture says is glossed, refreshed, or already in the glossary.
+- **The lecture teaches ideas.** It is not a tour of the project and not an
+  account of how the professor prepared.
 - **Never ahead of the learner.** Never trace code they have not seen, use a
   term before it is introduced, or raise an edge case before the happy path
   works.
-- **The learner generates.** Every lecture has predict slides; every lab ends
+- **The learner generates.** Every lecture has predict slides, one after the
+  hook and one per concept; every lab ends
   in challenges and a teach-back. No multiple-choice quizzes.
 - **Start where they are.** Read the records. Skip what they have shown they
   know; slow down where they stumbled. Say so in one line when you skip.
+  "Knows the field" is not "knows this term": a prerequisite today's idea
+  depends on gets a one-sentence reminder.
 - **The project is theirs.** The professor writes the lab, not the learner's
   code, unless `NOTES.md` says otherwise.
 - **Questions improve the course.** A good question asked in office hours

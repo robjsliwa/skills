@@ -43,8 +43,9 @@ one `aside.transcript`.
 - `data-step="k"` on a canvas element hides it until step `k`. The element
   revealed at the current step gets `.now` (SVG rects inside it take the accent
   stroke), so the eye goes to what just changed.
-- `data-step="k"` on a transcript paragraph shows it from step `k`. Earlier
-  paragraphs turn muted; the newest stays dark.
+- `data-step="k"` on a transcript paragraph shows it from step `k`. Several
+  paragraphs may share a step. Paragraphs from earlier steps turn muted; the
+  current step's stay dark.
 - `data-hl="k"` highlights at step `k` without ever hiding: use it for code
   lines and table rows the learner should be able to read all along.
 - Steps run 1..n with no gaps. A slide with no steps is one step, 0.
@@ -61,11 +62,11 @@ The template has one of each except the addendum.
 |---|---|---|---|
 | Title | `slide title` | `.kicker`, `h1`, `.promise` | the lesson's promise in one sentence |
 | Picture | `slide` | `h2`, `.fill` with an SVG | activation, the hook, the model, a mechanism |
-| List | `slide` | `h2`, `ul.points` with stepped `li` | the lab bridge, a short sequence |
+| List | `slide` | `h2`, `ul.points` with stepped `li` | the roadmap, the summary, the lab bridge, a short sequence |
 | Table | `slide` | `h2`, `table` with stepped `tr` | a worked trace, revealed row by row |
 | Code | `slide code` | `h2`, `pre` with `span.hl[data-hl]` groups | the code that makes the model real |
 | Predict | `slide prompt` | `.question`, `.answer[data-step="1"]` | stop and commit before the reveal |
-| Two columns | `slide` | `h2`, `.cols` with two children | before/after, analogy and where it breaks |
+| Two columns | `slide` | `h2`, `.cols` with two children | before/after, analogy and where it breaks, an example beside the case that is not one |
 | Addendum | `slide addendum` | any | a slide added in office hours, marked as such |
 
 `.big` is a one-line statement in large serif. `.source` is a small credit in
@@ -98,9 +99,12 @@ green is computed or correct, red is broken or stale, dashed is not built yet.
 
 The transcript is what the lecturer says while the slide is up, written as
 the `professor` skill's VOICE.md asks: complete sentences, second person,
-plain words for why and code for how. Two to four short paragraphs per slide,
-one per step. It may link primary sources inline. It never refers to anything
-the canvas has not shown yet.
+plain words for why and code for how. Each step has one to three paragraphs,
+all carrying that step's `data-step`: one for a reveal in a trace, up to
+three when the step is a definition or a reason that needs room. The
+transcript explains; the canvas is not a list of things for it to read out.
+It may link primary sources inline. It never refers to anything the canvas
+has not shown yet.
 
 ## The check
 

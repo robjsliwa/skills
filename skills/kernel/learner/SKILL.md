@@ -21,11 +21,14 @@ Every teaching skill needs the same answers before it says a word: why is this
 person learning, what do they already know, what did they get wrong last time,
 and what comes next. This skill owns the files that hold those answers, so
 `professor`, `teach-me`, and `code-along` read and write one record instead of
-three. (`teach-me` keeps identical copies of these formats until it is retired.)
+three. (`teach-me` keeps its own older copies of these formats until it is retired.)
 
 The record is evidence, not a diary. A file changes when the learner shows
 something (says it back, predicts correctly, builds it, gets it wrong in an
-instructive way), never because material was merely covered.
+instructive way), never because material was merely covered. The one
+exception is marked as such: `GLOSSARY.md` lists a term as introduced when a
+lesson teaches it, so later lessons know it needs no second explanation, and
+as owned only on evidence.
 
 ## The files
 
@@ -39,7 +42,7 @@ own directory (`~/learning/<subject>`).
 | `RESOURCES.md` | high-trust sources and communities, annotated | [RESOURCES-FORMAT.md](RESOURCES-FORMAT.md) |
 | `learning-records/NNNN-slug.md` | what was demonstrated, disclosed, corrected, or changed | [RECORD-FORMAT.md](RECORD-FORMAT.md) |
 | `PRACTICE.md` | open retrieval prompts, each with the lesson it is next due | [PRACTICE-FORMAT.md](PRACTICE-FORMAT.md) |
-| `GLOSSARY.md` | the workspace's canonical terms, added only once used correctly | [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md) |
+| `GLOSSARY.md` | the workspace's canonical terms: introduced when a lesson teaches them, owned once the learner uses them correctly | [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md) |
 | `NOTES.md` | preferences, hard rules, session log | below |
 
 `NOTES.md` outranks every teaching skill. Its hard rules (where the learner's
@@ -58,7 +61,8 @@ record (superseded ones only for history), `PRACTICE.md`, `GLOSSARY.md`,
 1. The mission in one sentence.
 2. The current lesson and its status, or the next planned one.
 3. The floor: what the learner has demonstrably learned that this lesson builds
-   on (cite record numbers).
+   on (cite record numbers), and the glossary terms that are introduced but
+   not yet owned.
 4. Live misconceptions: corrected ones that predict stumbles here.
 5. Practice due: the prompts whose `Due` is this lesson or earlier (at most
    three, oldest first).
@@ -81,8 +85,10 @@ with the user in one question. Leave the old lessons where they are.
 Write a learning record when one of the four triggers in RECORD-FORMAT.md
 fires, and only then. In the same pass:
 
-- **Glossary.** Add a term the learner has now used correctly in their own
-  words. Never a term they have only read.
+- **Glossary.** Mark as owned each term the learner has now used correctly
+  in their own words, adding it if it is not there. A term they have only
+  read stays introduced. (When a teaching skill delivers a lesson, it adds
+  that lesson's new concepts as introduced, per GLOSSARY-FORMAT.md.)
 - **Practice.** For each idea the lesson made central, add one open retrieval
   prompt (PRACTICE-FORMAT.md) due at the next lesson. When the learner answers
   a due prompt, update it per the spacing rule there.

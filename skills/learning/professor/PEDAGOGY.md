@@ -79,11 +79,19 @@ drop irrelevant detail and transfer
 ([Fyfe, McNeil, Son & Goldstone 2014](https://doi.org/10.1007/s10648-014-9249-3),
 *Educational Psychology Review* 26, 9–25).
 
+The benefit is not equally general everywhere: a conceptual analysis across
+mathematics, physics, chemistry, and biology concludes that "concreteness
+fading may not be as generalizable as has been suggested," because the
+representations and the goals differ between domains
+([Kokkonen & Schalk 2021](https://doi.org/10.1007/s10648-020-09581-7),
+*Educational Psychology Review* 33(3), 797–821).
+
 **Rule.** Every idea arrives in this order: a specific case with real values
 (the stale `isValid` flag, after four keys and after one backspace), then a
 picture of the structure, then the name and the general rule ("store the
 cause, compute the effect"). A trace is never shown before the thing it
-traces.
+traces. One concrete case is where the idea starts, not all of it: section 13
+adds the definition, a second example, and the near miss.
 
 *Seen in the teach-me lesson:* key-by-key trace tables and an observation
 loop for a class the reader had not yet been shown.
@@ -188,6 +196,56 @@ context, reflecting on it, and explaining it to others (Merrill 2002).
 project. The debrief asks for the idea in their words, applied to what they
 built. The lesson's one sentence to carry forward ends the lab.
 
+## 13. A concept is taught, not named
+
+**Finding.** Instructional explanations "often do not contribute to learning"
+([Wittwer & Renkl 2008](https://doi.org/10.1080/00461520701756420),
+*Educational Psychologist* 43(1), 49–64). One reason is that "many texts and
+lectures presuppose a level of differentiated knowledge that is not available
+to novices": students who first analysed contrasting cases and then heard a
+lecture predicted new outcomes more accurately than students who read about
+the same distinctions or summarised a text before the lecture
+([Schwartz & Bransford 1998](https://doi.org/10.1207/s1532690xci1604_4),
+*Cognition and Instruction* 16(4), 475–522). The people who know a subject
+best can misjudge what a beginner finds hard: among 48 preservice teachers,
+those with more advanced mathematics were more likely to rank problems by
+difficulty in an order that students' actual performance contradicts
+([Nathan & Petrosino 2003](https://doi.org/10.3102/00028312040004905),
+*American Educational Research Journal* 40(4), 905–928). For teaching a
+concept, a review of the instructional design research concludes that "a
+concept definition should be prepared in terms of the critical attributes,
+and examples should be selected on the basis of critical and variable
+attributes" and arranged in sets that manipulate those attributes
+([Tennyson & Park 1980](https://doi.org/10.3102/00346543050001055),
+*Review of Educational Research* 50(1), 55–70).
+
+**Rule.** Each new concept gets five moves: the need, what it is in plain
+words, an example, a near miss that differs in the feature that matters, and
+the connection to what the learner knows (LECTURE.md, "Explaining a
+concept"). The plan lists every term the lecture will say and how the
+learner comes to know it (LESSON-PLAN.md, "Concepts"). The author's own
+sense of what is obvious is not evidence, so the cold read audits the terms
+from the text (REVIEW.md).
+
+## 14. A lecture has few points and a visible shape
+
+**Finding.** In Peer Instruction, "a class … is divided into a series of
+short presentations, each focused on a central point and followed by a
+related conceptual question"; ten years of course data show "increased
+student mastery of both conceptual reasoning and quantitative problem
+solving" ([Crouch & Mazur 2001](https://doi.org/10.1119/1.1374249),
+*American Journal of Physics* 69(9), 970–977). Cues that show how the
+essential material is organised help learning (signalling, Mayer 2020, in
+section 6). University teaching centres give the same practical advice: make
+the organisation visible, mark the transitions, and close by restating the
+main points ([Yale Poorvu Center](https://poorvucenter.yale.edu/sites/default/files/2024-12/effective_lecturing_handout.pdf)).
+
+**Rule.** A lecture has at most three new concepts. It says up front which
+questions it will answer (the roadmap), teaches one concept per segment,
+ends each segment with a concept check on a new case, and closes with a
+summary that restates the plan's key points and adds nothing. A lesson with
+a fourth concept is two lessons.
+
 ---
 
 ## Plan checklist
@@ -198,13 +256,23 @@ Run against `plan.md` before building anything. Every line must pass.
       and it serves the mission.
 - [ ] The prerequisites are in the learning records, or the plan says how the
       lecture covers them (or the lesson moves later).
-- [ ] There is exactly one new idea, and it fits in one sentence.
+- [ ] There is exactly one new idea, and it fits in one sentence that makes
+      one claim.
+- [ ] The concept inventory lists every term the lecture will say. At most
+      three are `new`, and each `new` row has its plain-words definition,
+      why it exists, an example, and a near miss (section 13).
+- [ ] No term is `known` without a glossary entry or a learning record.
+- [ ] The key points are two or three sentences the learner could say, and
+      each lecture-arc row's "Teaches" cell is a statement about an idea.
+- [ ] The arc has a roadmap, a segment and a concept check for each `new`
+      concept, and a summary (section 14).
 - [ ] The hook is concrete: a real failure, puzzle, or case with real values.
 - [ ] The model is introduced concrete → picture → name.
 - [ ] The anchor maps the idea onto something in `MISSION.md`'s Anchors and
       says where the analogy breaks.
 - [ ] One worked example runs end to end, with verified values.
-- [ ] There are two or three predict points, each with its answer.
+- [ ] There is a predict point after the hook and one per concept segment,
+      each with its answer.
 - [ ] Nothing is traced, named, or used before it is shown.
 - [ ] The lab's first step gets the workspace running; every step has an
       expected result; the milestone is something the learner can run or show.

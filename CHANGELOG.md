@@ -8,6 +8,21 @@
   independent developer can verify the change themselves. Works in any repo
   and stack.
 
+### Changed
+
+- `professor` lectures teach concepts instead of touring the project. Each new
+  concept gets its need, a plain-words definition, an example, and a near
+  miss. The lesson plan lists every term the lecture will say, with at most
+  three new concepts, and the lecture gains a roadmap, a concept check per
+  concept, and a summary.
+- `professor`'s cold read audits every term from the text, says back the
+  concepts it found, and flags sentences that report the professor's
+  preparation.
+- `learner`'s glossary records a term as introduced when a lesson teaches it
+  and as owned once the learner uses it correctly.
+- `research` notes for teaching add key terms and what the idea is confused
+  with. `slides` allows several transcript paragraphs per step.
+
 ## 3.1.0 (2026-10-31)
 
 Review layers, after [How the Claude Code team does code review](https://claude.dev/blog/solving-code-review-at-anthropic/).
