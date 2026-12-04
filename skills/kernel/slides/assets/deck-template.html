@@ -125,6 +125,21 @@
 </section>
 
 <!-- ============================================================ model -->
+<section class="slide" id="roadmap">
+  <div class="canvas">
+    <h2>Two questions for today</h2>
+    <ul class="points">
+      <li data-step="1">What should a screen store?</li>
+      <li data-step="2">How does the screen find out something changed?</li>
+    </ul>
+  </div>
+  <aside class="transcript">
+    <p>The lecture answers two questions, in this order, and each answer is one idea you will use in the lab.</p>
+    <p data-step="1">First, what a screen should store at all. The flag went stale because we stored it. So which facts deserve a place in memory, and which do not?</p>
+    <p data-step="2">Second, once we store less, the screen has to be redrawn from what is left. Who tells it when to redraw? We will get to that after the first answer is solid.</p>
+  </aside>
+</section>
+
 <section class="slide" id="causes-effects">
   <div class="canvas">
     <h2>Store the cause, compute the effect</h2>
@@ -180,6 +195,29 @@
 </section>
 
 <!-- ============================================================ anchor (two columns) -->
+<section class="slide" id="cause-or-effect">
+  <div class="canvas">
+    <h2>Cause or effect?</h2>
+    <div class="cols">
+      <div>
+        <p class="kicker">Cause: store it</p>
+        <ul class="points"><li><code>typed</code></li><li><code>machine</code></li></ul>
+      </div>
+      <div data-step="1">
+        <p class="kicker">Effect: compute it</p>
+        <ul class="points"><li><code>isValid</code></li><li>the button's colour</li></ul>
+      </div>
+    </div>
+    <p class="big" data-step="2">The test: could you work it out from the rest?</p>
+  </div>
+  <aside class="transcript">
+    <p>A cause is a fact that nothing else you hold can tell you. What the user typed is one: no other value in the program knows it. What has happened to the timer is the other.</p>
+    <p data-step="1">An effect only looks like a fact. <code>isValid</code> feels like something to remember, and so does the colour of the Start button. But neither is new information. Each one is an answer to a question about <code>typed</code>.</p>
+    <p data-step="1">This is the near miss to watch for. A value that is expensive to work out, or that many views need, still is not a cause. Being used often does not make it a fact of its own.</p>
+    <p data-step="2">So here is the test for any value you are about to store. Could you work it out from the rest? If yes, it is an effect: compute it. If no, it is a cause: store it, in one place.</p>
+  </aside>
+</section>
+
 <section class="slide" id="go-anchor">
   <div class="canvas">
     <h2>Seen this in Go?</h2>
@@ -295,6 +333,23 @@ final class Countdown {
 </section>
 
 <!-- ============================================================ bridge -->
+<section class="slide" id="summary">
+  <div class="canvas">
+    <h2>What to carry into the lab</h2>
+    <ul class="points">
+      <li data-step="1">Store causes. Compute effects.</li>
+      <li data-step="2">A view becomes a reader by reading.</li>
+      <li data-step="3">Only the readers of what changed run again.</li>
+    </ul>
+  </div>
+  <aside class="transcript">
+    <p>Before we build, here is the lecture again in three sentences. Nothing new, so try to say each one yourself before it appears.</p>
+    <p data-step="1">Store only the facts nothing else can tell you, and compute everything that follows from them. A computed value cannot go stale, because there is no copy to forget.</p>
+    <p data-step="2">Nobody subscribes by hand. A view that reads a property while drawing itself is recorded as a reader of that property.</p>
+    <p data-step="3">When a property is written, the views that read it run again, and no others. That is why typing redraws the keypad and leaves the rest alone.</p>
+  </aside>
+</section>
+
 <section class="slide" id="lab">
   <div class="canvas">
     <h2>Today's lab</h2>

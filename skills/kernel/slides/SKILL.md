@@ -53,8 +53,8 @@ together.
    and source on a slide comes from the caller's verified material; a slide
    never introduces a fact of its own. When it quotes computed values or code,
    write the deck as `build/lecture.tpl.html` with the `fact-check` skill's
-   slots and assemble it to `lecture.html` before step 4. Done when every slide has an id, a canvas, and a transcript
-   paragraph per step.
+   slots and assemble it to `lecture.html` before step 4. Done when every slide has an id, a canvas, and at least one
+   transcript paragraph per step.
 
 4. **Check and look.**
 

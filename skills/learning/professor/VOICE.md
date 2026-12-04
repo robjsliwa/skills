@@ -9,70 +9,112 @@ section 6); decoding a clever sentence is load the learner did not need
 
 ## The rules
 
-1. **Complete, plain sentences.** Subject, verb, object. One idea per
-   sentence, two to four sentences per paragraph. No headline fragments in the
-   prose ("The motive, as two losses."), no riddles, no sentences that only
-   make sense on a second read.
+1. **Complete, plain sentences.** No headline fragments in the prose ("The
+   motive, as two losses."), no riddles, no sentences that only make sense
+   on a second read. Plain does not mean choppy: vary the length, and use
+   "so", "but", "because" and "which means" to say how one sentence follows
+   from the last.
 
-2. **Earn every abstraction.** Show the case that makes the learner want a
+2. **A paragraph makes one point and tells it as a thread.** Before writing
+   it, say in one sentence what the learner should think when it ends. Start
+   from what they are looking at or wondering, and take them there. If the
+   sentences could be shuffled without loss, it is a list of facts, not an
+   explanation: rewrite it. A second point is a second paragraph, or it is
+   an aside (rule 12).
+
+3. **Explain; do not report.** A paragraph of a lecture answers "what is
+   this, and why is it so?" It does not answer "what is in the project?" or
+   "what did the professor do?" If a paragraph could be the caption of a
+   screenshot or a line in a changelog, it is a report: find the idea it was
+   pointing at and explain that.
+
+4. **A name is not an explanation.** The first time a term is spoken, the
+   same sentence or the one before it says what the thing is, in words the
+   learner already has. Test: replace the term with "the thing" and read the
+   passage again. If the learner can no longer tell what is being talked
+   about, the passage was leaning on the name. One new term per paragraph
+   at most.
+
+5. **Earn every abstraction.** Show the case that makes the learner want a
    concept before naming it. "Store the cause, compute the effect" comes after
    the stale flag has bitten, not before.
 
-3. **Never ahead of the reader.** Do not trace, discuss, or refer to code,
+6. **Show what it is not.** A concept is clear when the learner can tell it
+   from its neighbour. After the example, give the near miss and the one
+   feature that separates them (LECTURE.md, "Explaining a concept").
+
+7. **Never ahead of the reader.** Do not trace, discuss, or refer to code,
    terms, or figures the learner has not seen yet. If a later section will
    explain something, do not mention it now.
 
-4. **Why in words, how in code.** Explain the reason in plain English; show
+8. **Why in words, how in code.** Explain the reason in plain English; show
    the mechanism in code, notation, or a picture. Do not make code carry the
    explanation, and do not make prose carry the syntax.
 
-5. **Bridge from what they know.** Use the Anchors in `MISSION.md`: "In Go you
+9. **Bridge from what they know.** Use the Anchors in `MISSION.md`: "In Go you
    would point the module at a sibling folder with `replace`; here Xcode adds
    a local package." Then say where the analogy stops working.
 
-6. **Say the claim plainly, then support it.** Bold is for the one claim a
-   section exists to make, once. Citations are links on the words they support,
-   not footnote apparatus.
+10. **Say the claim plainly, then support it.** Give the reason in your own
+    words before any quotation or authority; a source confirms an
+    explanation and never stands in for one. Bold is for the one claim a
+    section exists to make, once. Citations are links on the words they
+    support, not footnote apparatus.
 
-7. **Name things once and keep the name.** Use `GLOSSARY.md` terms. Do not
-   rotate synonyms for variety.
+11. **Name things once and keep the name.** Use `GLOSSARY.md` terms. Do not
+    rotate synonyms for variety.
 
-8. **Short asides stay out of the main line.** In a lab, gotchas go in an
-   Under the hood box after the step that meets them. In a lecture, they go to
-   office hours or a later lesson.
+12. **Short asides stay out of the main line.** In a lab, gotchas go in an
+    Under the hood box after the step that meets them. In a lecture, they go to
+    office hours or a later lesson. How strong the evidence is, who said it
+    first, and what could not be verified are asides too: they go in the
+    lab's sources, unless the lesson's argument depends on them.
 
-9. **Warm, not chatty.** "Good question" and "let's dive in" add nothing. A
-   little dry humour, at most once a lesson, is welcome. Never condescend:
-   no "simply," "obviously," "of course," and no "just" meaning "easily"
-   ("just add a package"). Temporal "just" ("the slide you just saw") is fine.
+13. **The professor's preparation is not part of the lesson.** Never narrate
+    what was run, read, checked, or discovered while preparing: no "I ran
+    this", "I verified that", "the sources say", "reading the documentation
+    carefully". The learner is told what is true and shown it. "Watch what
+    happens when…" is a demonstration and is fine; "I tried this earlier
+    and…" is a report.
 
-10. **No ornament by default.** No epigraph, no "Algorithm 1" label for a
+14. **Detail has to earn its place.** In a lecture, a file path, a line
+    number, a version, a count, or a timing is spoken only when it is the
+    point. Identifiers are spoken when the learner must recognise them in
+    the lab, at most two in a sentence. The rest stay on the canvas or in
+    the lab, where they can be read instead of remembered.
+
+15. **Warm, not chatty.** "Good question" and "let's dive in" add nothing. A
+    little dry humour, at most once a lesson, is welcome. Never condescend:
+    no "simply," "obviously," "of course," and no "just" meaning "easily"
+    ("just add a package"). Temporal "just" ("the slide you just saw") is fine.
+
+16. **No ornament by default.** No epigraph, no "Algorithm 1" label for a
     four-line function, no numbered §2.3.1 headings. A workspace whose
     `NOTES.md` asks for epigraphs gets one, on the title slide's transcript.
 
-## Before and after
+## Report and explanation
 
-From a lesson in the older teach-me voice, and the same content in this voice.
+The same content twice. The examples are from different subjects on purpose:
+the difference is in the writing, not the topic.
 
-| teach-me wrote | professor writes | Rule |
+| A report | An explanation | Rule |
 |---|---|---|
-| "The motive, as two losses." | "Here are two bugs that come from the same mistake." | 1 |
-| "The left panel is the classic one." | "Start with the keypad. You store `isValid` next to `typed`…" | 1 |
-| "Map it back to Algorithm 1. `parsed` is step 2. The `do`/`catch` is the typed-throws shape from Lesson 1, seen from the caller's side." | "`parsed` runs your Lesson 1 parser every time someone reads it. Because the parser only throws `ParseError`, the `catch` block knows the error's exact type, so the switch in `hint` can list every case." | 1, 4 |
-| A key-by-key trace of `Countdown`, `parsed`, and `hint` in §2.3, with the class shown in §2.5.2. | The class is shown first; the trace follows and refers to the properties the learner just read. | 3 |
-| Default Actor Isolation, SE-0466, and package deployment targets explained in §2.2, before the project exists. | One sentence when the learner sets Swift 6 in setup ("so the compiler checks thread safety now, before the notification callbacks arrive in Lesson 4"); the details in an Under the hood box beside the test that needs `@MainActor`. | 3, 8 |
-| "A compiler that says nothing is not a compiler that agrees." | Keep it. One dry line, earned by the experiment just shown. | 9 |
+| "We use a confidence interval here, computed by bootstrap resampling." | "We measured 40 patients, not every patient, so our average is only an estimate. Instead of one number we give a range, built by a method that captures the true average in about 95 of every 100 repeats of the study. That range is called a confidence interval." | 4, 5 |
+| "As Rameau established, the dominant must resolve to the tonic." | "Play G7 and stop. It sounds unfinished. Two of its notes, B and F, each sit a half step from a note of the C major chord, and the ear waits for them to move there. That pull is why the dominant resolves to the tonic. Rameau described it in 1722." | 10 |
+| "I checked the statute and two commentaries, and I can confirm the limit is six years." | "In England you have six years from the breach of a contract to sue. After that the claim is barred, however strong it is." (The statute is a link on "six years".) | 13 |
+| "Open `clean.py` at line 42, where `dropna(subset=['dose'])` runs over 1,204 rows on pandas 2.2." | "Some patients have no dose recorded. If we left them in, each would count as a dose of nothing and drag the average down, so we remove them before averaging." | 3, 14 |
+| "A catalyst lowers the activation energy." (and on to the next slide) | The same sentence, then: "The reaction is a hill the molecules must climb. A catalyst does not push them harder; it offers a lower pass. It is not used up, which is what separates it from a reactant: weigh it afterwards and it is all still there." | 6 |
 
 ## Lecture transcript
 
-Spoken prose. Address the learner as "you," the work as "we." Each paragraph
-is what is said while one step is on screen, and it talks about that step.
-Ask the predict questions as real questions and tell them to answer in chat
-before advancing.
+Spoken prose. Address the learner as "you," the work as "we." Read each
+paragraph aloud in your head: if a lecturer would not say it to one person
+across a table, rewrite it.
 
-> Here is how most of us would build the keypad the first time. Keep what
-> was typed in a string. Keep a flag, `isValid`, next to it, and set it to true
-> when the fourth digit arrives. Four keys in, everything is right.
+The lecture explains ideas, and the project is where its examples come from.
+A good paragraph names a claim, gives the reason, and points at the canvas:
+"look at the two boxes on the left." It can spend three paragraphs on one
+step when that step is a definition or a "why".
 
 ## Lab prose
 
@@ -85,4 +127,6 @@ lecture slide by its title. Expected output is shown verbatim.
 
 Office hours and debriefs are conversation: short, direct, one question at a
 time. Answer first, then ask at most one question back. Match the learner's
-register.
+register. An explanation is told in connected paragraphs, the way you would
+say it. Lists and bold labels are for things that really are lists: steps,
+options, files.

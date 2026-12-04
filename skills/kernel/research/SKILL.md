@@ -92,10 +92,13 @@ one line, for the human to choose between later.>
 
 ## For teaching
 
-<Only when a teaching skill (professor, teach-me) asked for it. Four short
-items, each from the sources above: the core idea in one sentence; the common
-misconceptions and where they come from; one concrete example with real values
-that shows the idea; and what a first lesson can safely leave for later.>
+<Only when a teaching skill (professor, teach-me) asked for it. Six short
+items, each from the sources above: the core idea in one sentence; the key
+terms a lesson would have to use, each with the source's own definition; the
+common misconceptions and where they come from; one concrete example with
+real values that shows the idea; what the idea is most often confused with,
+and the feature that tells them apart; and what a first lesson can safely
+leave for later.>
 
 ## Still unknown
 
