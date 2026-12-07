@@ -39,4 +39,7 @@ because every record already written follows them.
   edit to any touched file does, even a comment, which costs a re-stamp.
 - Staleness is checked only while a story is open. A merged story's record is
   history; the feature file's status line is the living claim.
+- A story kept in a tracker stays there. Only its acceptance lines are saved
+  beside the record, so the check has something to count rows against; if the
+  issue changes, the record must be stamped again by hand.
 - `verify` remains free for each repo to define for itself.

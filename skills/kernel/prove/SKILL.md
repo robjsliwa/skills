@@ -77,7 +77,8 @@ checks on.
    `not run: <reason>`, followed by the exact step and the expected result for
    the person who can do it. A check a person performed and reported reads
    `performed by <name>: <what they reported>`. Both are valid rows. A guessed
-   value is not.
+   value is not, and `performed by` is never used for something an agent did:
+   an agent's check has saved output, or it was not run.
 
 6. **Check the neighbours.** A builder tends to test only what it just built.
    Run the `feature-map` skill's `feature_map_check.py touching --record
@@ -128,11 +129,11 @@ result you did not run.
   `performed by` row.
 - **A v1 story** (no `## Tasks`): the same record. Its acceptance lines are
   under `## Acceptance criteria`.
-- **A tracker story.** Save the issue body to a file (the profile's Tracker
-  Notes, for example `gh issue view <n> --json body --jq .body > /tmp/142.md`),
-  then `proof_check.py stamp <slug>/<id> --acceptance-from /tmp/142.md`. The
-  record lives at `docs/planning/<slug>/proof/<id>.md` and the saved body
-  beside it supplies the acceptance lines.
+- **A tracker story.** Save the issue's title and body to a temporary file
+  (the profile's Tracker Notes; PROOF-FORMAT.md has the `gh` line), then
+  `proof_check.py stamp <slug>/<id> --acceptance-from <file> --base <sha>`.
+  The record lives at `docs/planning/<slug>/proof/<id>.md`. Only the
+  acceptance lines are saved beside it; the story stays in the tracker.
 - **Code-along.** The record proves the code the person wrote, never the
   reference solution. Perform what you can; what they ran is `performed by`.
 

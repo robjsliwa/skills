@@ -848,6 +848,11 @@ hard block) that hold whatever the model does.
   not catch"; read it.
 - **Rows marked `not run`.** They are honest gaps, shown in the PR, and they
   are still gaps.
+- **A check that was switched off.** The profile turns the checks on and sets
+  the baseline, and a pull request can edit the profile. Review a change to
+  its `## Proof` section the way you would a change to CI. In CI, check out
+  full history so the script can find the default branch; without it the
+  script fails and says why.
 - **Old code.** Staleness is checked while a story is open. After the merge,
   the feature file's `verified <sha>` is the living claim, and it is
   re-performed when a story touches the feature or a phase closes.

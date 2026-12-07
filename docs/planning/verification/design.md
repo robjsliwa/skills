@@ -379,7 +379,7 @@ an earlier row depended on.
    `git hash-object` of the working tree file, in one batched call. A deleted
    file has the blob `-`. Report each mismatch as stale, naming the sha.
 6. Proof files with no story file (the tracker case) get steps 4 and 5
-   against the acceptance lines `stamp` saved in `proof/NN-MM/story.md`.
+   against the acceptance lines `stamp` saved in `proof/NN-MM/acceptance.md`.
 7. Print one `FAIL <id>: <reason>` per problem and a summary line. Exit 1 on
    any FAIL.
 
@@ -502,7 +502,7 @@ Exit conditions with a test of their own:
   `not run` row passes; a `performed by` row passes; a stale file in an open
   story; a stale file in a merged story is ignored; exempt and pre-baseline
   stories are skipped; a v1 story; a slice; a tracker-mode proof with
-  `story.md`; `stamp` includes untracked files and excludes docs roots.
+  `acceptance.md`; `stamp` includes untracked files and excludes docs roots.
 - Both: 200 generated stories finish in under two seconds; the baseline
   parity test.
 
@@ -601,19 +601,31 @@ become checks).
 5. **Ids in output.** `FAIL <id>:` uses the bare id when it is unique in the
    repo and `<slug>/<id>` when two slugs share it. The summary adds
    `T tracker records` only when there are any.
-6. **Tracker ids are free-form.** Any `proof/<id>.md` no story file claims is
-   a tracker record, read against `proof/<id>/story.md`. An id that is not
-   numeric is always covered by the baseline.
+6. **Tracker ids are free-form, and only acceptance lines are saved.** Any
+   `proof/<id>.md` no story file claims is a tracker record, read against
+   `proof/<id>/acceptance.md`. `stamp --acceptance-from` keeps the acceptance
+   lines and nothing else, so a story kept in a tracker is not copied into
+   the repo. An id that is not numeric is always covered by the baseline.
 7. **Adoption writes a stub for a started story's new feature**, marked
    `unverified: being built by <id>`, because R7 fails a non-ready story that
    names a missing feature and A4 needs both checks at exit 0.
 8. **`feature_map_check.py` never calls git** and runs outside a work tree.
    Only `proof_check.py` exits 2 for "not a git work tree".
-9. **Open means differs from the default branch.** With a remote, that is
+9. **Open, in full.** A story is open when its status is `in-progress` or
+   `in-lesson` (a slice: anything before `merged` or `dropped`), or when its
+   record differs from the default branch. With a remote that branch is
    `origin/HEAD`; with none, local `main` or `master`. A record committed
-   straight to a default branch with no remote is treated as merged.
+   straight to a default branch with no remote is treated as merged. When no
+   default branch can be found the check fails; it does not skip staleness.
+10. **From the review of this change.** The check refuses a `Proof` link or a
+    stamped path outside the repo, a blank or malformed blob, and a base that
+    is not in the clone. For an open story it also fails on a file changed
+    since the base that the stamp does not list, which closes both a deleted
+    row and a file added after the proof. `performed by` rows are counted in
+    a note line.
 
-Known limits, not addressed: several stories built on one branch share
+Known limits, not addressed: the profile that switches the checks on can be
+edited in the same pull request the checks guard; several stories built on one branch share
 touched files, so finishing a later one makes an earlier open record stale
 until it is stamped again; and the map check does not verify that `Code`
 paths exist.

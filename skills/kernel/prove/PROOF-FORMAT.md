@@ -97,7 +97,7 @@ same rules.
 |---|---|---|
 | a value | the builder saw this | an `Artifact` link to a file under the record's folder that contains the value; the value equals `Expected` |
 | `not run: <reason>` | nobody performed this check | a reason; then the step and expected result for a person |
-| `performed by <name>: <value>` | a person did it and reported this | the value equals `Expected`; `-` is fine as the artifact |
+| `performed by <name>: <value>` | a person, never the agent, did it and reported this | the value equals `Expected`; `-` is fine as the artifact |
 
 Comparison strips the cell, drops one pair of surrounding backticks, and
 collapses runs of whitespace, line breaks included, on both sides and in the
@@ -131,13 +131,22 @@ any problem.
 | `FAIL 01-02: record not stamped` | no header; run `stamp` |
 | `FAIL 01-02: acceptance changed since stamp (4 lines now, 3 stamped)` | the story was edited after the evidence |
 | `FAIL 01-02: stale since 9c41e07: web/templates/cart.html changed (a07d551be4 -> 0c33e1f2aa)` | a stamped file changed; re-perform and stamp |
-| `FAIL 142: no saved story (expected <path>)` | a tracker record without its saved issue body |
+| `FAIL 01-02: stale since 9c41e07: src/late.py changed and is not in the stamp` | a file changed since the base that the stamp does not list: added after the proof, or its row was removed |
+| `FAIL 01-02: bad blob for <path>` | a Files row with an empty or malformed hash; run `stamp` again |
+| `FAIL 01-02: stamped path escapes the repo: <path>` | a Files row pointing outside the repo; it is not read |
+| `FAIL 01-02: proof link escapes the repo` | the story's `Proof` link points outside the repo; `stamp` refuses to write there |
+| `FAIL 01-02: base 4b20aa1 is not a commit in this clone` | the record's base is missing, usually a shallow clone |
+| `FAIL repo: no default branch found ...` | the script cannot tell open stories from merged ones; fetch the default branch or pass `--default-branch` |
+| `FAIL 142: no saved acceptance lines (expected <path>)` | a tracker record without its `acceptance.md` |
 
 A wrong value usually prints two lines for one row: expected against
 observed, and observed not found in the output.
 
 The summary reads
-`checked 12 stories, 5 covered, 1 not run rows, 0 failures`.
+`checked 12 stories, 5 covered, 1 not run rows, 0 failures`. When any row is
+`performed by`, a line before it says how many, because those rows rest on a
+person's word and no saved output:
+`note: 2 rows were performed by a person, with no saved output`.
 Exit codes: 0 pass, 1 a check failed, 2 the script cannot run (not a git work
 tree, bad arguments, no base to stamp from).
 
@@ -146,6 +155,12 @@ covers every story. `Since: shop/02-04, pairing/0007` covers each named slug
 from that id on, and every slug it does not name. `Exempt:` lists single
 stories to skip. With no `Since:` line the repo has not adopted proof: the
 script prints a notice and exits 0.
+
+**In CI.** The script needs the default branch and the record's base commit
+to tell open stories from merged ones, so check out with full history (for
+GitHub Actions, `fetch-depth: 0`). Without them it fails and says so; it does
+not pass quietly. The profile switches the checks on, so treat a change to
+its `## Proof` section like a change to CI configuration.
 
 **Open.** Staleness is checked only while a story is open: its status is
 `in-progress` or `in-lesson` (a slice: anything before `merged`), or its
@@ -156,18 +171,22 @@ later stories may change the same files freely. The feature file's
 
 ## Tracker stories
 
-When stories live in a tracker, there is no story file to read. Save the issue
-body and stamp against it:
+When stories live in a tracker, there is no story file to read, and the story
+is not copied into the repo. Save the issue to a temporary file and stamp
+against it:
 
 ```bash
-gh issue view 142 --json body --jq .body > /tmp/142.md
-python3 <skill-dir>/scripts/proof_check.py stamp shop/142 --acceptance-from /tmp/142.md
+gh issue view 142 --json title,body --jq '"# " + .title + "\n\n" + .body' > /tmp/142.md
+python3 <skill-dir>/scripts/proof_check.py stamp shop/142 --acceptance-from /tmp/142.md --base <sha>
 ```
 
-The body is copied to `docs/planning/shop/proof/142/story.md`, and the record
-is `docs/planning/shop/proof/142.md`. The check reads acceptance lines from
-the saved body, so the issue needs a `## Acceptance` section with checkbox
-items, which is what `to-story` publishes.
+Only the acceptance lines are kept, in
+`docs/planning/shop/proof/142/acceptance.md`; the record is
+`docs/planning/shop/proof/142.md`, titled from the issue's `# ` line. The
+check reads the saved lines, so the issue needs a `## Acceptance` section
+with checkbox items, which is what `to-story` publishes. If the issue's
+acceptance changes, stamp again with `--acceptance-from`; the check cannot see
+the tracker. A tracker story has no `Base` line, so pass `--base` each time.
 
 ## A failing record, then a fixed one
 

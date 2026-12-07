@@ -8,8 +8,9 @@ Notes: stories are GitHub issues in robjsliwa/skills, never files in the repo
   Close:  "Closes #<n>" in the PR body, or gh issue close <n> --comment "Done in #<pr>"
   Blocked by: "Blocked by #<m>" in the story's header lines
   Journal: a comment on the issue
-  Proof: gh issue view <n> --json body --jq .body > <file>, then
-          proof_check.py stamp <slug>/<n> --acceptance-from <file> --base <sha>
+  Proof: gh issue view <n> --json title,body --jq '"# " + .title + "\n\n" + .body' > <temp file>, then
+          proof_check.py stamp <slug>/<n> --acceptance-from <temp file> --base <sha>
+          (only the acceptance lines are saved in the repo)
 Labels: ready-for-agent, in-progress, done
 
 ## Docs

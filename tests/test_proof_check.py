@@ -433,7 +433,9 @@ class SlicesAndOlderStories(RepoCase):
 
 
 TRACKER_RECORD = "docs/planning/shop/proof/142.md"
-ISSUE_BODY = "Owner applies a discount\n\n## Acceptance\n\n- [ ] Total reads 90.00.\n"
+ISSUE_BODY = ("# Owner applies a discount\n\n**Serves:** R1\n\n## Scenario\n\nMaya has a voucher.\n\n"
+              "## Acceptance\n\n- [ ] Total reads 90.00.\n\n## Tasks\n\n- [ ] T1: secret design detail\n")
+ISSUE_ACCEPTANCE = "## Acceptance\n\n- [ ] Total reads 90.00.\n"
 TRACKER_ROWS = [("A1", "`cart total SAVE10`", "`90.00`", "`90.00`", "[a1.txt](142/a1.txt)")]
 
 
@@ -441,17 +443,17 @@ class TrackerAndPerformedBy(RepoCase):
     def test_Check_TrackerRecordWithSavedStory_UsesItsAcceptance(self):
         self.repo.profile()
         self.repo.record(TRACKER_RECORD, TRACKER_ROWS, acceptance=["Total reads 90.00."],
-                         artifacts={"a1.txt": "90.00\n", "story.md": ISSUE_BODY})
+                         artifacts={"a1.txt": "90.00\n", "acceptance.md": ISSUE_ACCEPTANCE})
         self.assertPasses(self.repo.proof_check(),
                           "checked 1 stories, 1 covered, 1 tracker records, 0 not run rows, 0 failures")
-        self.repo.write("docs/planning/shop/proof/142/story.md", ISSUE_BODY + "- [ ] A second line.\n")
+        self.repo.write("docs/planning/shop/proof/142/acceptance.md", ISSUE_ACCEPTANCE + "- [ ] A second line.\n")
         self.assertFails(self.repo.proof_check(), "FAIL 142: A2 has no row")
 
     def test_Check_TrackerRecordWithoutSavedStory_Fails(self):
         self.repo.profile()
         self.repo.record(TRACKER_RECORD, TRACKER_ROWS, acceptance=["Total reads 90.00."],
                          artifacts={"a1.txt": "90.00\n"})
-        self.assertFails(self.repo.proof_check(), "FAIL 142: no saved story (expected docs/planning/shop/proof/142/story.md)")
+        self.assertFails(self.repo.proof_check(), "FAIL 142: no saved acceptance lines (expected docs/planning/shop/proof/142/acceptance.md)")
 
     def test_Stamp_AcceptanceFrom_CopiesStoryMd(self):
         self.repo.profile()
@@ -462,8 +464,12 @@ class TrackerAndPerformedBy(RepoCase):
         issue = self.repo.path("tmp/issue.md")
         code, out = self.repo.proof_check("stamp", "shop/142", "--acceptance-from", issue, "--base", base)
         self.assertEqual(code, 0, out)
-        self.assertEqual(self.repo.read("docs/planning/shop/proof/142/story.md"), ISSUE_BODY)
+        saved = self.repo.read("docs/planning/shop/proof/142/acceptance.md")
+        self.assertEqual(saved, "## Acceptance\n\n- [ ] Total reads 90.00.\n")
+        self.assertFalse(os.path.exists(self.repo.path("docs/planning/shop/proof/142/story.md")))
         record = self.repo.read(TRACKER_RECORD)
+        self.assertIn("# Proof 142: Owner applies a discount\n", record)
+        self.assertNotIn("secret design detail", saved + record)
         self.assertIn("**Acceptance:** 1 lines", record)
         self.assertIn("| app.py |", record)
         self.assertIn("| A1 |", record)
@@ -472,7 +478,7 @@ class TrackerAndPerformedBy(RepoCase):
         self.repo.profile()
         base = self.repo.commit("base")
         self.repo.record(TRACKER_RECORD, TRACKER_ROWS, acceptance=["Total reads 90.00."],
-                         artifacts={"a1.txt": "90.00\n", "story.md": ISSUE_BODY})
+                         artifacts={"a1.txt": "90.00\n", "acceptance.md": ISSUE_ACCEPTANCE})
         code, out = self.repo.proof_check("stamp", "shop/142", "--base", base)
         self.assertEqual(code, 0, out)
         self.assertIn("[a1.txt](142/a1.txt)", self.repo.read(TRACKER_RECORD))
@@ -545,6 +551,83 @@ class BaselineAndSpeed(RepoCase):
         self.assertEqual(code, 0, out)
         self.assertIn("checked 200 stories, 200 covered", out)
         self.assertLess(elapsed, 2.0, f"took {elapsed:.2f}s")
+
+
+class ReviewFindings(RepoCase):
+    """Each of these was a finding in the review of the change that added the script."""
+
+    FILES = ("src/discount.py", "web/cart.html")
+
+    def proven_open(self, **kw):
+        stamped_story(self.repo)
+        self.repo.record(RECORD, GOOD_ROWS, acceptance=ACC, artifacts=GOOD_ARTIFACTS,
+                         files=kw.pop("files", self.FILES), commit="9c41e07", **kw)
+
+    def test_Stamp_ProofLinkOutsideTheRepo_RefusesToWrite(self):
+        self.repo.profile()
+        outside = os.path.join(os.path.dirname(self.repo.root), "victim-" + os.path.basename(self.repo.root) + ".md")
+        self.addCleanup(lambda: os.path.exists(outside) and os.remove(outside))
+        link = os.path.relpath(outside, self.repo.path("docs/planning/shop/stories"))
+        rel = self.repo.story(status="in-progress", headers=f"**Proof:** [p]({link})\n")
+        code, out = self.repo.proof_check("stamp", rel, "--base", "HEAD")
+        self.assertEqual(code, 2, out)
+        self.assertIn("escapes the repo", out)
+        self.assertFalse(os.path.exists(outside))
+
+    def test_Check_ProofLinkOutsideTheRepo_Fails(self):
+        self.repo.profile()
+        self.repo.story(status="done", headers="**Proof:** ../../../../../elsewhere/p.md\n")
+        self.assertFails(self.repo.proof_check(), "FAIL 01-01: proof link escapes the repo")
+
+    def test_Check_StampedPathOutsideTheRepo_FailsWithoutHashingIt(self):
+        secret = os.path.join(os.path.dirname(self.repo.root), "secret-" + os.path.basename(self.repo.root))
+        with open(secret, "w") as fh:
+            fh.write("token\n")
+        self.addCleanup(os.remove, secret)
+        self.proven_open()
+        text = self.repo.read(RECORD).replace("| web/cart.html |", f"| ../{os.path.basename(secret)} | 0000000000 |\n| web/cart.html |")
+        self.repo.write(RECORD, text)
+        code, out = self.repo.proof_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL 01-01: stamped path escapes the repo", out)
+        self.assertNotIn("->", out)
+
+    def test_Check_BlankBlob_Fails(self):
+        self.proven_open()
+        text = self.repo.read(RECORD)
+        import re
+        self.repo.write(RECORD, re.sub(r"\| web/cart.html \| \w+ \|", "| web/cart.html |  |", text))
+        self.assertFails(self.repo.proof_check(), "FAIL 01-01: bad blob for web/cart.html")
+
+    def test_Check_ChangedFileMissingFromTheStamp_Fails(self):
+        self.proven_open(files=("src/discount.py",))
+        self.assertFails(self.repo.proof_check(),
+                         "FAIL 01-01: stale since 9c41e07: web/cart.html changed and is not in the stamp")
+
+    def test_Check_NewFileAfterTheStamp_Fails(self):
+        self.proven_open()
+        self.repo.write("src/late.py", "x = 1\n")
+        self.assertFails(self.repo.proof_check(), "src/late.py changed and is not in the stamp")
+
+    def test_Check_BaseNotInThisClone_Fails(self):
+        self.proven_open(base="0123456")
+        self.assertFails(self.repo.proof_check(), "FAIL 01-01: base 0123456 is not a commit in this clone")
+
+    def test_Check_NoDefaultBranch_FailsInsteadOfSkippingStaleness(self):
+        proven(self.repo)
+        self.repo.commit("story and proof")
+        self.repo.git("branch", "-m", "feat-only")
+        code, out = self.repo.proof_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL repo: no default branch found", out)
+        self.assertPasses(self.repo.proof_check("--default-branch", "feat-only"))
+
+    def test_Check_PerformedByRows_AreCountedInANote(self):
+        rows = [GOOD_ROWS[0], ("A2", "on a phone", "That code isn't valid", "performed by Dana: That code isn't valid", "-")]
+        proven(self.repo, rows=rows)
+        code, out = self.repo.proof_check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("note: 1 rows were performed by a person, with no saved output", out)
 
 
 if __name__ == "__main__":

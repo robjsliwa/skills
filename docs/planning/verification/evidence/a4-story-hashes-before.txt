@@ -1,0 +1,4 @@
+e1bade97c31fbf8339d1f8ad20afb262ec7a1bd1564bcf2889fd4557bfbb3865  docs/planning/shop/stories/01-01-shopper-sees-the-order-total.md
+67bec812d36fbb99b098e69fd3f19193a2039826c3a975a8df9d063885867281  docs/planning/shop/stories/01-02-shopper-applies-a-discount-code.md
+4c6cda592ce3c9f5f7aeeeac0f506638056d9b0df56f9d71a7e651e150a287aa  docs/planning/shop/stories/02-01-shopper-adds-a-gift-note.md
+bdf24c7ddc90c1c168cd4f8806880e7ce18e778e3c569906bf176ca5f4fd3076  docs/planning/shop/stories/02-02-shopper-sees-shipping-cost.md

@@ -132,8 +132,8 @@ re-plan the rest as new plan lines, tell the user.
   if it belongs to a later piece.
 - **The user corrects the same thing twice.** Offer, in one line, to turn the
   correction into a check that fails when it happens again: a test or lint
-  rule first, then a hook, then a line in `REVIEW.md` or the working
-  agreement (the order is the `review-change` skill's). On yes it is its own
+  rule first, then a hook, then `REVIEW.md`, then `CLAUDE.md` (the order is
+  the `review-change` skill's). On yes it is its own
   step, and the new check is run against the offending code and seen failing
   first; journal that as `Red proof`.
 

@@ -43,6 +43,15 @@ test_AcceptanceLines_Story_NumbersInOrder (test_proof_check.ParserAndCli.test_Ac
 test_Check_NoProfile_PrintsNoticeAndExits0 (test_proof_check.ParserAndCli.test_Check_NoProfile_PrintsNoticeAndExits0) ... ok
 test_Check_NoSince_PrintsNoticeAndExits0 (test_proof_check.ParserAndCli.test_Check_NoSince_PrintsNoticeAndExits0) ... ok
 test_ParseProfile_SectionsAndComments_ReturnsValues (test_proof_check.ParserAndCli.test_ParseProfile_SectionsAndComments_ReturnsValues) ... ok
+test_Check_BaseNotInThisClone_Fails (test_proof_check.ReviewFindings.test_Check_BaseNotInThisClone_Fails) ... ok
+test_Check_BlankBlob_Fails (test_proof_check.ReviewFindings.test_Check_BlankBlob_Fails) ... ok
+test_Check_ChangedFileMissingFromTheStamp_Fails (test_proof_check.ReviewFindings.test_Check_ChangedFileMissingFromTheStamp_Fails) ... ok
+test_Check_NewFileAfterTheStamp_Fails (test_proof_check.ReviewFindings.test_Check_NewFileAfterTheStamp_Fails) ... ok
+test_Check_NoDefaultBranch_FailsInsteadOfSkippingStaleness (test_proof_check.ReviewFindings.test_Check_NoDefaultBranch_FailsInsteadOfSkippingStaleness) ... ok
+test_Check_PerformedByRows_AreCountedInANote (test_proof_check.ReviewFindings.test_Check_PerformedByRows_AreCountedInANote) ... ok
+test_Check_ProofLinkOutsideTheRepo_Fails (test_proof_check.ReviewFindings.test_Check_ProofLinkOutsideTheRepo_Fails) ... ok
+test_Check_StampedPathOutsideTheRepo_FailsWithoutHashingIt (test_proof_check.ReviewFindings.test_Check_StampedPathOutsideTheRepo_FailsWithoutHashingIt) ... ok
+test_Stamp_ProofLinkOutsideTheRepo_RefusesToWrite (test_proof_check.ReviewFindings.test_Stamp_ProofLinkOutsideTheRepo_RefusesToWrite) ... ok
 test_Check_AcceptanceLineWithoutRow_Fails (test_proof_check.RowChecks.test_Check_AcceptanceLineWithoutRow_Fails) ... ok
 test_Check_ArtifactMissing_Fails (test_proof_check.RowChecks.test_Check_ArtifactMissing_Fails) ... ok
 test_Check_ArtifactOutsideProofFolder_Fails (test_proof_check.RowChecks.test_Check_ArtifactOutsideProofFolder_Fails) ... ok
@@ -100,6 +109,6 @@ test_Stamp_AcceptanceFrom_CopiesStoryMd (test_proof_check.TrackerAndPerformedBy.
 test_Stamp_TrackerStoryAgain_ReusesSavedStory (test_proof_check.TrackerAndPerformedBy.test_Stamp_TrackerStoryAgain_ReusesSavedStory) ... ok
 
 ----------------------------------------------------------------------
-Ran 100 tests in 9.630s
+Ran 109 tests in 16.386s
 
 OK

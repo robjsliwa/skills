@@ -98,7 +98,10 @@ class Repo:
                 "# Agent profile\n\n## Docs\nPlanning: docs/planning\nPairing: docs/pairing\n"
                 f"{extra_docs}\n## Commands\nFast tests: true\n{proof}"
             )
-        return self.write("docs/agents/profile.md", body)
+        path = self.write("docs/agents/profile.md", body)
+        if os.path.isdir(self.path(".git")):
+            self.commit("profile")     # so the default branch exists and records have a real base
+        return path
 
     def story(self, slug="shop", sid="01-01", status="done", acceptance=("Total reads 90.00.",),
               title="Owner applies a discount", headers="", heading="## Acceptance", tasks=True):
@@ -125,7 +128,7 @@ class Repo:
         return rel
 
     def record(self, rel, rows, acceptance=None, files=(), commit="abc1234", artifacts=None,
-               title="Proof", stamped=True):
+               title="Proof", stamped=True, base=None):
         """Write a proof record. rows: list of (id, check, expected, observed, artifact cell).
 
         files: paths whose current content is stamped. artifacts: {name: text}
@@ -137,8 +140,9 @@ class Repo:
         head = f"# {title}\n\n"
         if stamped:
             acc = list(acceptance or [])
+            base = base or (self.git("rev-parse", "--short", "HEAD") if os.path.isdir(self.path(".git")) else commit)
             head += (
-                f"**Commit:** {commit}\n**Base:** {commit}\n"
+                f"**Commit:** {commit}\n**Base:** {base}\n"
                 f"**Acceptance:** {len(acc)} lines, hash {acceptance_hash(acc)}\n"
                 "**Recorded:** 2026-12-07\n\n## Files\n\n| Path | Blob |\n|---|---|\n"
             )

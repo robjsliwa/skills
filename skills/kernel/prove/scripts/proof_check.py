@@ -36,6 +36,7 @@ import subprocess
 import sys
 
 NOT_ADOPTED = "proof not adopted: run /repo-setup to switch it on"
+BLOB_RE = re.compile(r"^(-|[0-9a-f]{7,40})$")
 ITEM_RE = re.compile(r"^\s*[-*]\s+\[[ xX]\]\s+(.*)$")
 FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
@@ -307,8 +308,8 @@ class Record:
 
 
 def check_rows(root, record, accepted):
-    """Problems with a record's rows, and the number of `not run` rows."""
-    problems, not_run = [], 0
+    """Problems with a record's rows, and how many were `not run` or done by a person."""
+    problems, not_run, by_person = [], 0, 0
     by_id = {}
     for row in record.rows:
         if row[0]:
@@ -333,6 +334,7 @@ def check_rows(root, record, accepted):
         if norm(value) != norm(expected):
             problems.append(f'{num} expected "{norm(expected)}", observed "{norm(value)}"')
         if performed:
+            by_person += 1
             continue
         link = LINK_RE.search(artifact)
         if not link:
@@ -346,7 +348,15 @@ def check_rows(root, record, accepted):
             problems.append(f"{num} artifact missing: {shown}")
         elif norm(value) not in squash(read_text(target)):
             problems.append(f"{num} observed value not found in {shown}")
-    return problems, not_run
+    return problems, not_run, by_person
+
+
+def inside_repo(root, rel):
+    """True when a repo-relative path really stays inside the repo."""
+    if os.path.isabs(rel):
+        return False
+    full = os.path.realpath(os.path.join(root, rel))
+    return os.path.commonpath([full, root]) == root
 
 
 def record_path(root, profile, story):
@@ -425,22 +435,59 @@ def stale_files(record, current):
     """Stamped files whose content is no longer what was stamped."""
     out = []
     for path, blob in record.files:
-        now = current.get(path, "-")
-        if not (now.startswith(blob) or blob.startswith(now)) or (blob == "-") != (now == "-"):
-            out.append(f"stale since {record.commit}: {path} changed ({blob} -> {now})")
+        if path not in current:
+            out.append(f"stamped path escapes the repo: {path}")
+        elif not BLOB_RE.match(blob):
+            out.append(f"bad blob for {path} (run stamp again)")
+        else:
+            now = current[path]
+            if not (now.startswith(blob) or blob.startswith(now)) or (blob == "-") != (now == "-"):
+                out.append(f"stale since {record.commit}: {path} changed ({blob} -> {now})")
     return out
 
 
+class ChangedFiles:
+    """Files changed since a base, asked once per base."""
+
+    def __init__(self, root, docs):
+        self.root, self.docs, self.cache = root, docs, {}
+
+    def since(self, base):
+        """The changed paths outside the docs roots, or None when base is not a commit here."""
+        if base not in self.cache:
+            ok = base and git(self.root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}", check=False)
+            self.cache[base] = None if not ok else [
+                f for f in changed_since(self.root, base)
+                if not any(f == d or f.startswith(d + "/") for d in self.docs)]
+        return self.cache[base]
+
+
+def docs_roots(profile):
+    return [doc_root(profile, "planning", "docs/planning"), doc_root(profile, "pairing", "docs/pairing"),
+            doc_root(profile, "features", "docs/features")]
+
+
+def unstamped_files(record, changed):
+    """Files the story changed since its base that the stamp does not list."""
+    base = record.fields.get("base", "")
+    files = changed.since(base)
+    if files is None:
+        return [f"base {base or '(none)'} is not a commit in this clone (a shallow clone? fetch more history)"]
+    listed = {p for p, _ in record.files}
+    return [f"stale since {record.commit}: {f} changed and is not in the stamp" for f in files if f not in listed]
+
+
 class TrackerStory:
-    """A story kept in a tracker: its record stands alone, and the issue body
-    saved beside it (proof/<id>/story.md) supplies the acceptance lines."""
+    """A story kept in a tracker: its record stands alone, and the acceptance
+    lines saved beside it (proof/<id>/acceptance.md) are what it is checked
+    against. Only those lines are saved; the story stays in the tracker."""
 
     kind, status, base, needs_record, open_by_status = "tracker", "", "", True, False
 
     def __init__(self, root, planning, slug, sid):
         self.slug, self.sid, self.ref = slug, sid, f"{slug}/{sid}"
         self.record = f"{planning}/{slug}/proof/{sid}.md"
-        self.rel = f"{planning}/{slug}/proof/{sid}/story.md"
+        self.rel = f"{planning}/{slug}/proof/{sid}/acceptance.md"
         saved = os.path.join(root, self.rel)
         self.text = read_text(saved) if os.path.isfile(saved) else None
         self.proof_link = f"../{sid}.md"
@@ -473,8 +520,9 @@ def run_check(root, opts):
     counts = {}
     for s in stories:
         counts[s.sid] = counts.get(s.sid, 0) + 1
-    in_flight = set(changed_since(root, merge_base(root, default_ref(root, opts.default_branch))))
-    failures, covered, not_run_total, open_records = [], 0, 0, []
+    fork = merge_base(root, default_ref(root, opts.default_branch))
+    in_flight = set(changed_since(root, fork))
+    failures, covered, not_run_total, by_person_total, open_records, checked = [], 0, 0, 0, [], 0
 
     for story in stories:
         if not is_covered(since, exempt, story.slug, story.sid):
@@ -482,11 +530,15 @@ def run_check(root, opts):
         covered += 1
         name = story.sid if counts[story.sid] == 1 else story.ref
         rel = record_path(root, profile, story)
+        if not inside_repo(root, rel):
+            failures.append(f"FAIL {name}: proof link escapes the repo")
+            continue
         has_record = os.path.isfile(os.path.join(root, rel))
         if not (has_record or story.needs_record):
             continue
+        checked += 1
         if story.text is None:
-            failures.append(f"FAIL {name}: no saved story (expected {story.rel})")
+            failures.append(f"FAIL {name}: no saved acceptance lines (expected {story.rel})")
             continue
         accepted = acceptance_lines(story.text)
         if not accepted:
@@ -496,8 +548,9 @@ def run_check(root, opts):
             failures.append(f"FAIL {name}: no proof record (expected {rel})")
             continue
         record = Record(root, rel)
-        problems, not_run = check_rows(root, record, accepted)
+        problems, not_run, by_person = check_rows(root, record, accepted)
         not_run_total += not_run
+        by_person_total += by_person
         stamped = record.stamped_acceptance
         if not record.commit or not stamped:
             problems.append("record not stamped (run: proof_check.py stamp " + story.ref + ")")
@@ -507,12 +560,18 @@ def run_check(root, opts):
         if story.open_by_status or rel in in_flight:
             open_records.append((name, record))
 
-    current = blob_hashes(root, sorted({p for _, r in open_records for p, _ in r.files}))
+    if checked and not fork:
+        failures.append("FAIL repo: no default branch found, so open stories cannot be told from merged ones "
+                        "(a shallow or single-branch clone?). Fetch it, or pass --default-branch REF")
+    current = blob_hashes(root, sorted({p for _, r in open_records for p, _ in r.files if inside_repo(root, p)}))
+    changed = ChangedFiles(root, docs_roots(profile))
     for name, record in open_records:
-        failures.extend(f"FAIL {name}: {p}" for p in stale_files(record, current))
+        failures.extend(f"FAIL {name}: {p}" for p in stale_files(record, current) + unstamped_files(record, changed))
 
     for line in failures:
         print(line)
+    if by_person_total:
+        print(f"note: {by_person_total} rows were performed by a person, with no saved output")
     tracker_part = f"{len(trackers)} tracker records, " if trackers else ""
     print(f"checked {len(stories)} stories, {covered} covered, {tracker_part}"
           f"{not_run_total} not run rows, {len(failures)} failures")
@@ -541,8 +600,7 @@ def find_story(root, profile, target):
 
 def story_title(story):
     if story.kind == "tracker":
-        first = next((l.strip() for l in story.text.splitlines() if l.strip()), "")
-        return first.lstrip("# ")[:80]
+        return getattr(story, "title", "")
     for line in story.text.splitlines():
         if line.startswith("# "):
             return re.sub(rf"^{re.escape(story.sid)}[:\s]+", "", line[2:].strip())
@@ -584,15 +642,20 @@ def run_stamp(root, opts):
             raise CannotRun("--acceptance-from is for tracker stories; this one has a story file")
         if not os.path.isfile(opts.acceptance_from):
             raise CannotRun(f"no such file: {opts.acceptance_from}")
-        story.text = read_text(opts.acceptance_from)
+        body = read_text(opts.acceptance_from)
+        story.title = next((l[2:].strip() for l in body.splitlines() if l.startswith("# ")), "")
+        # Keep only the acceptance lines: the story itself stays in the tracker.
+        story.text = "## Acceptance\n\n" + "".join(f"- [ ] {text}\n" for _, text in acceptance_lines(body))
         saved = os.path.join(root, story.rel)
         os.makedirs(os.path.dirname(saved), exist_ok=True)
         with open(saved, "w", encoding="utf-8") as fh:
             fh.write(story.text)
     if story.text is None:
         raise CannotRun(f"no story or slice matches {opts.story!r}. For a tracker story, save the "
-                        "issue body to a file and pass --acceptance-from FILE")
+                        "issue (title and body) to a file and pass --acceptance-from FILE")
     rel = story.record if story.kind == "tracker" else record_path(root, profile, story)
+    if not inside_repo(root, rel):
+        raise CannotRun(f"the story's Proof link escapes the repo: {rel}")
     accepted = acceptance_lines(story.text)
     base = opts.base or story.base or merge_base(root, default_ref(root, opts.default_branch))
     if not base:
@@ -600,8 +663,7 @@ def run_stamp(root, opts):
     if not git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}", check=False):
         raise CannotRun(f"base {base} is not a commit in this repo")
 
-    docs = [doc_root(profile, "planning", "docs/planning"), doc_root(profile, "pairing", "docs/pairing"),
-            doc_root(profile, "features", "docs/features")]
+    docs = docs_roots(profile)
     files = [f for f in changed_since(root, base) if not any(f == d or f.startswith(d + "/") for d in docs)]
     blobs = blob_hashes(root, files)
     commit = (git(root, "rev-parse", "--short", "HEAD", check=False) or "none").strip()
@@ -611,7 +673,8 @@ def run_stamp(root, opts):
     link_to_story = os.path.relpath(os.path.join(root, story.rel), os.path.dirname(os.path.join(root, rel)))
     head = [
         f"# Proof {story.sid}: {story_title(story)}".rstrip(": "), "",
-        f"**Story:** [{story.sid}]({link_to_story})",
+        (f"**Story:** {story.sid}, in the tracker; its acceptance lines are in [{story.sid}/acceptance.md]({link_to_story})"
+         if story.kind == "tracker" else f"**Story:** [{story.sid}]({link_to_story})"),
         f"**Commit:** {commit}",
         f"**Base:** {base}",
         f"**Acceptance:** {len(accepted)} lines, hash {acceptance_hash(accepted)}",
@@ -624,6 +687,9 @@ def run_stamp(root, opts):
     rest = ""
     if os.path.isfile(full):
         old = read_text(full)
+        if story.kind == "tracker" and not getattr(story, "title", ""):
+            first = old.splitlines()[0] if old else ""
+            head[0] = first if first.startswith("# Proof") else head[0]
         at = re.search(r"^## Checks\s*$", old, re.M)
         rest = old[at.start():] if at else ""
     if not rest:

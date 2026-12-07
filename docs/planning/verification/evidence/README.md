@@ -1,0 +1,18 @@
+# Evidence for phases 2 to 4
+
+Phases 2 to 4 were built straight from the design, with no stories, so they
+have no proof records. These are the saved outputs for the acceptance
+criteria those phases carry. They are not checked by `proof_check.py`.
+
+| Criterion | What was done | File |
+|---|---|---|
+| A4 | A fresh agent re-ran `repo-setup` in a scratch repo with phase 1 done and a phase 2 story in progress | `a4-adoption-checks.txt`, `a4-story-hashes-before.txt`, `a4-story-hashes-after.txt` |
+| A5 | A fresh agent ran `review-change` on a label change with no map diff | `a5-review-report.md` |
+| A6 | A fresh agent ran `diagnose` on a seeded bug | `a6-diagnose-notes.md`, `a6-red-proof.txt` |
+| A7 | The README's commands, run as written in a scratch repo | `a7-readme-commands.txt` |
+| A9 | Tests for `feature_map_check.py` and the parity test, seen failing | `feature-map-tests-red-first-run.txt`, `parity-tests-red-by-mutation.txt` |
+| Review round 1 | Tests for the review findings, seen failing before the fixes | `review-round-1-tests-red-first-run.txt` |
+
+A5 was run before the Quick-depth map check was added; its report explains
+why the finding only fired at Standard depth, which is what prompted that
+change. It has not been re-run at Quick depth.

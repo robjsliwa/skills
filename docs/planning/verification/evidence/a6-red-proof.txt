@@ -1,0 +1,19 @@
+$ git stash push cart.py   # fix (and tagged instrumentation) out; new test stays
+$ git diff --stat
+ tests/test_cart.py | 3 +++
+ 1 file changed, 3 insertions(+)
+$ python3 -m unittest discover -s tests
+.F...
+======================================================================
+FAIL: test_Total_ValidCodeWithTwoMugs_TakesTenPercentOffBoth (test_cart.DiscountTests.test_Total_ValidCodeWithTwoMugs_TakesTenPercentOffBoth)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/363916280011/scratchpad/walk/a6/tests/test_cart.py", line 18, in test_Total_ValidCodeWithTwoMugs_TakesTenPercentOffBoth
+    self.assertEqual(cart.total(2, "SAVE10"), 180.00)
+AssertionError: 200.0 != 180.0
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+FAILED (failures=1)
+exit 1
