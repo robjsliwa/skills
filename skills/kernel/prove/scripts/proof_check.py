@@ -361,6 +361,30 @@ def inside_repo(root, rel):
     return os.path.relpath(full, root).split(os.sep)[0].lower() != ".git"   # any case: macOS, Windows
 
 
+def disk_case(root, rel):
+    """`rel` spelled the way the disk spells it.
+
+    On a case-insensitive disk (macOS, Windows) `PROOF/01-01.md` and
+    `proof/01-01.md` are one file, but git and directory listings only know
+    the real spelling. Without this a link typed in another case would not be
+    matched to its record. On a case-sensitive disk nothing changes.
+    """
+    here, out = root, []
+    parts = [p for p in rel.split("/") if p not in ("", ".")]
+    for i, part in enumerate(parts):
+        try:
+            names = os.listdir(here)
+        except OSError:
+            return "/".join(out + parts[i:])
+        if part not in names and part != "..":
+            twins = [n for n in names if n.lower() == part.lower()]
+            if len(twins) == 1 and os.path.lexists(os.path.join(here, part)):
+                part = twins[0]
+        out.append(part)
+        here = os.path.join(here, part)
+    return "/".join(out)
+
+
 def real_rel(root, rel):
     """A repo-relative path with symlinks resolved, as git names the file."""
     return os.path.relpath(os.path.realpath(os.path.join(root, rel)), root)
@@ -372,7 +396,8 @@ def record_path(root, profile, story):
         link = LINK_RE.search(story.proof_link)
         target = link.group(1) if link else story.proof_link
         full = os.path.normpath(os.path.join(root, os.path.dirname(story.rel), target))
-        return os.path.relpath(full, root)
+        rel = os.path.relpath(full, root)
+        return rel if rel.startswith("..") else disk_case(root, rel.replace(os.sep, "/"))
     if story.kind == "slice":
         return f"{doc_root(profile, 'pairing', 'docs/pairing')}/proof/{story.sid}.md"
     return f"{doc_root(profile, 'planning', 'docs/planning')}/{story.slug}/proof/{story.sid}.md"
@@ -655,7 +680,9 @@ def find_story(root, profile, target):
             return s
     slug, _, sid = target.rpartition("/")
     if slug and sid and "/" not in slug and not target.endswith(".md"):
-        return TrackerStory(root, doc_root(profile, "planning", "docs/planning"), slug, sid)
+        planning = doc_root(profile, "planning", "docs/planning")
+        slug = disk_case(root, f"{planning}/{slug}").rsplit("/", 1)[1]
+        return TrackerStory(root, planning, slug, sid)
     return None
 
 

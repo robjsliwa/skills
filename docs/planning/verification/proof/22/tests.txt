@@ -43,6 +43,11 @@ test_Check_SliceBeforePairingBaseline_Skipped (test_proof_check.BaselineAndSpeed
 test_Check_SlugWithoutBaselineEntry_Covered (test_proof_check.BaselineAndSpeed.test_Check_SlugWithoutBaselineEntry_Covered) ... ok
 test_Check_StoryAtOrAfterBaseline_Covered (test_proof_check.BaselineAndSpeed.test_Check_StoryAtOrAfterBaseline_Covered) ... ok
 test_Check_StoryBeforeBaseline_Skipped (test_proof_check.BaselineAndSpeed.test_Check_StoryBeforeBaseline_Skipped) ... ok
+test_Check_ProofLinkTypedInAnotherCase_StillCheckedForStaleness (test_proof_check.LetterCase.test_Check_ProofLinkTypedInAnotherCase_StillCheckedForStaleness) ... ok
+test_DiskCase_NamesThatDoNotExist_AreLeftAsTyped (test_proof_check.LetterCase.test_DiskCase_NamesThatDoNotExist_AreLeftAsTyped) ... ok
+test_Stamp_ProofLinkTypedInAnotherCase_IsNotMistakenForASymlink (test_proof_check.LetterCase.test_Stamp_ProofLinkTypedInAnotherCase_IsNotMistakenForASymlink) ... ok
+test_Stamp_SlugTypedInAnotherCase_IsNotMistakenForASymlink (test_proof_check.LetterCase.test_Stamp_SlugTypedInAnotherCase_IsNotMistakenForASymlink) ... ok
+test_Stamp_SymlinkedFolderOnTheWay_StillRefused (test_proof_check.LetterCase.test_Stamp_SymlinkedFolderOnTheWay_StillRefused) ... ok
 test_Check_NotAGitRepo_Exits2 (test_proof_check.NotAGitRepo.test_Check_NotAGitRepo_Exits2) ... ok
 test_AcceptanceLines_ContinuationLines_JoinedToItem (test_proof_check.ParserAndCli.test_AcceptanceLines_ContinuationLines_JoinedToItem) ... ok
 test_AcceptanceLines_Story_NumbersInOrder (test_proof_check.ParserAndCli.test_AcceptanceLines_Story_NumbersInOrder) ... ok
@@ -130,6 +135,6 @@ test_Stamp_AcceptanceFrom_SavesOnlyTheAcceptanceLines (test_proof_check.TrackerA
 test_Stamp_TrackerStoryAgain_ReusesSavedAcceptance (test_proof_check.TrackerAndPerformedBy.test_Stamp_TrackerStoryAgain_ReusesSavedAcceptance) ... ok
 
 ----------------------------------------------------------------------
-Ran 130 tests in 20.689s
+Ran 135 tests in 21.664s
 
 OK

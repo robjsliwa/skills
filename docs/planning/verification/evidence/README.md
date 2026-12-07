@@ -16,7 +16,8 @@ criteria those phases carry. They are not checked by `proof_check.py`.
 `after-review-tests-red.txt` holds the failing runs for three gaps found after
 round 3 (a dangling symlink, renamed files, an ambiguous short sha), and
 `set-base-tests-red.txt` those for how `stamp` treats a story's or slice's
-base.
+base. `letter-case-tests-red.txt` is the failing run for a proof link typed in
+another letter case on a case-insensitive disk.
 
 A5 was run before the Quick-depth map check was added; its report explains
 why the finding only fired at Standard depth, which is what prompted that

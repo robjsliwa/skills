@@ -888,5 +888,56 @@ class AfterTheReview(RepoCase):
         self.assertIn("src/old_name.py changed (- ->", out)
 
 
+class LetterCase(RepoCase):
+    """On a case-insensitive disk (macOS, Windows) a path typed in another case is the same file."""
+
+    def test_Stamp_SlugTypedInAnotherCase_IsNotMistakenForASymlink(self):
+        self.repo.profile()
+        self.repo.write("docs/planning/shop/notes.md", "x\n")
+        self.repo.write("tmp/issue.md", ISSUE_BODY)
+        code, out = self.repo.proof_check("stamp", "SHOP/142", "--acceptance-from", self.repo.path("tmp/issue.md"),
+                                          "--base", "HEAD")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("symlink", out)
+        if os.path.exists(self.repo.path("docs/planning/SHOP/notes.md")):   # a case-insensitive disk
+            self.assertIn("stamped docs/planning/shop/proof/142.md", out)
+            self.assertIn("1 tracker records", self.repo.proof_check()[1])
+
+    def test_Stamp_ProofLinkTypedInAnotherCase_IsNotMistakenForASymlink(self):
+        rel, _ = stamped_story(self.repo)
+        os.makedirs(self.repo.path("docs/planning/shop/proof"))
+        self.repo.write(rel, self.repo.read(rel).replace("**Serves:** R1\n", "**Serves:** R1\n**Proof:** ../PROOF/01-01.md\n"))
+        code, out = self.repo.proof_check("stamp", rel)
+        self.assertEqual(code, 0, out)
+
+    def test_Check_ProofLinkTypedInAnotherCase_StillCheckedForStaleness(self):
+        stamped_story(self.repo, status="done")
+        self.repo.record(RECORD, GOOD_ROWS, acceptance=ACC, artifacts=GOOD_ARTIFACTS,
+                         files=("src/discount.py", "web/cart.html"), commit="9c41e07")
+        story = "docs/planning/shop/stories/01-01-a-story.md"
+        self.repo.write(story, self.repo.read(story).replace("**Serves:** R1\n", "**Serves:** R1\n**Proof:** ../PROOF/01-01.md\n"))
+        self.repo.write("web/cart.html", "<p>changed after proof</p>\n")
+        code, out = self.repo.proof_check()
+        self.assertEqual(code, 1, out)
+        if os.path.exists(self.repo.path("docs/planning/shop/PROOF/01-01.md")):   # a case-insensitive disk
+            self.assertIn("stale since 9c41e07: web/cart.html changed", out)
+        else:
+            self.assertIn("no proof record", out)
+
+    def test_DiskCase_NamesThatDoNotExist_AreLeftAsTyped(self):
+        self.repo.write("docs/Planning/shop/a.md", "x\n")
+        self.assertEqual(pc.disk_case(self.repo.root, "docs/Planning/shop/new/b.md"), "docs/Planning/shop/new/b.md")
+        self.assertEqual(pc.disk_case(self.repo.root, "nowhere/at/all.md"), "nowhere/at/all.md")
+
+    def test_Stamp_SymlinkedFolderOnTheWay_StillRefused(self):
+        rel, _ = stamped_story(self.repo)
+        os.makedirs(self.repo.path("elsewhere"))
+        os.symlink(self.repo.path("elsewhere"), self.repo.path("docs/planning/shop/proof"))
+        code, out = self.repo.proof_check("stamp", rel)
+        self.assertEqual(code, 2, out)
+        self.assertIn("symlink", out)
+        self.assertEqual(os.listdir(self.repo.path("elsewhere")), [])
+
+
 if __name__ == "__main__":
     unittest.main()

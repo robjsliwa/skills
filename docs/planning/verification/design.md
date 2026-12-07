@@ -637,7 +637,10 @@ become checks).
     nothing resolves. `stamp` gives a story with no `Base` line the base it
     used, leaves a base that already names the same commit as written, and
     refuses `--base` on a slice whose `base:` names another commit, since the
-    pairing skills own that field.
+    pairing skills own that field. A proof link or a tracker slug typed in
+    another letter case is matched to the file's real spelling, so on a
+    case-insensitive disk it finds its record and stays checked for
+    staleness.
     Still open by design: a tracker story has no `Base` line of its own, so
     its record's base is taken on trust.
 
