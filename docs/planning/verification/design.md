@@ -626,6 +626,11 @@ become checks).
     repo too, paths under `.git` are refused, a record's base must match the
     story's `Base`, a proof link through a symlinked folder still counts as
     open, and file names are read unquoted so non-ASCII names are stamped.
+    Round 3 added: changed files are read NUL-separated, so a name with a
+    quote, tab, or pipe is stamped and watched; `.git` is refused in any
+    letter case; `stamp` never writes through a symlink; two bases are equal
+    only when git resolves both to one commit, never by prefix; and
+    `stamp --base` writes the base back to the story so the two agree.
     Still open by design: a tracker story has no `Base` line of its own, so
     its record's base is taken on trust.
 

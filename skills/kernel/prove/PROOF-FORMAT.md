@@ -73,7 +73,9 @@ a row.
   pin the evidence, and they are the same.
 - **Base.** The commit the story started from: `--base`, else the story's
   `**Base:**` line (a slice's `base:` key), else the merge base with the
-  default branch.
+  default branch. When `--base` is given, `stamp` writes it back to the
+  story's `Base` line, because the check fails a record whose base is not the
+  story's.
 - **Acceptance.** The number of acceptance lines and a short hash of their
   text. Ticking a box does not change it. Rewording a line does.
 - **Files.** Every path that differs from the base in the working tree, new

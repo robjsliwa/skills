@@ -687,5 +687,84 @@ class ReviewRoundTwo(RepoCase):
         self.assertNotIn("0000000000 ->", out)
 
 
+class ReviewRoundThree(RepoCase):
+    FILES = ("src/discount.py", "web/cart.html")
+
+    def test_Stamp_FileNameWithAQuoteOrPipe_StampedAndWatched(self):
+        rel, _ = stamped_story(self.repo)
+        for name in ('src/q"x.py', "src/a|b.py"):
+            self.repo.write(name, "x = 1\n")
+        code, out = self.repo.proof_check("stamp", rel)
+        self.assertEqual(code, 0, out)
+        self.assertPassesStaleness()
+        for name in ('src/q"x.py', "src/a|b.py"):
+            self.repo.write(name, "x = 2\n")
+            code, out = self.repo.proof_check()
+            self.assertIn(f"{name} changed (", out)
+            self.repo.write(name, "x = 1\n")
+
+    def assertPassesStaleness(self):
+        code, out = self.repo.proof_check()
+        self.assertNotIn("stale since", out, out)
+        self.assertNotIn("bad blob", out, out)
+
+    def test_Check_StampedPathUnderDotGitInAnotherCase_NeverHashed(self):
+        stamped_story(self.repo)
+        self.repo.record(RECORD, GOOD_ROWS, acceptance=ACC, artifacts=GOOD_ARTIFACTS, files=self.FILES, commit="9c41e07")
+        text = self.repo.read(RECORD).replace("| web/cart.html |", "| .GIT/config | 0000000000 |\n| web/cart.html |")
+        self.repo.write(RECORD, text)
+        code, out = self.repo.proof_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL 01-01: stamped path escapes the repo: .GIT/config", out)
+
+    def test_Stamp_AcceptanceFileIsASymlinkInsideTheRepo_RefusesToWrite(self):
+        self.repo.profile()
+        self.repo.write("Makefile", "all:\n")
+        os.makedirs(self.repo.path("docs/planning/shop/proof/142"))
+        os.symlink(self.repo.path("Makefile"), self.repo.path("docs/planning/shop/proof/142/acceptance.md"))
+        self.repo.write("tmp/issue.md", ISSUE_BODY)
+        code, out = self.repo.proof_check("stamp", "shop/142", "--acceptance-from", self.repo.path("tmp/issue.md"),
+                                          "--base", "HEAD")
+        self.assertEqual(code, 2, out)
+        self.assertIn("symlink", out)
+        self.assertEqual(self.repo.read("Makefile"), "all:\n")
+
+    def test_Commits_PrefixOfAnotherString_IsNotTheSameCommit(self):
+        self.repo.profile()
+        short = self.repo.git("rev-parse", "--short", "HEAD")
+        full = self.repo.git("rev-parse", "HEAD")
+        commits = pc.Commits(self.repo.root, [short, full, short + "0123", "main"])
+        self.assertTrue(commits.same(short, full))
+        self.assertTrue(commits.same("main", short))
+        self.assertFalse(commits.same(short, short + "0123"))
+        self.assertIsNone(commits.resolve(short + "0123"))
+
+    def test_Stamp_BaseFlagOnAStoryWithAnotherBase_KeepsTheStoryInStep(self):
+        rel, base = stamped_story(self.repo)
+        later = self.repo.commit("lesson base")
+        self.repo.write("src/discount.py", "RATE = 20\n")
+        code, out = self.repo.proof_check("stamp", rel, "--base", later)
+        self.assertEqual(code, 0, out)
+        story = self.repo.read(rel)
+        self.assertIn(f"**Base:** {later}\n", story)
+        self.assertNotIn(f"**Base:** {base}\n", story)
+        self.assertEqual(story.count("**Base:**"), 1)
+        code, out = self.repo.proof_check()
+        self.assertNotIn("record base differs", out)
+
+    def test_Stamp_BaseFlagOnASlice_KeepsTheSliceInStep(self):
+        self.repo.profile()
+        self.repo.write("total.go", "package x\n")
+        first = self.repo.commit("first")
+        rel = self.repo.slice(status="building", base=first)
+        later = self.repo.commit("later")
+        self.repo.write("total.go", "package y\n")
+        code, out = self.repo.proof_check("stamp", rel, "--base", later)
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"\nbase: {later}\n", self.repo.read(rel))
+        code, out = self.repo.proof_check()
+        self.assertNotIn("record base differs", out)
+
+
 if __name__ == "__main__":
     unittest.main()

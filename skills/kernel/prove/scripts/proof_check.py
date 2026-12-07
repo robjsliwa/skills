@@ -358,7 +358,7 @@ def inside_repo(root, rel):
     full = os.path.realpath(os.path.join(root, rel))
     if os.path.commonpath([full, root]) != root:
         return False
-    return os.path.relpath(full, root).split(os.sep)[0] != ".git"
+    return os.path.relpath(full, root).split(os.sep)[0].lower() != ".git"   # any case: macOS, Windows
 
 
 def real_rel(root, rel):
@@ -420,9 +420,13 @@ def lines_of(out):
 
 def changed_since(root, base):
     """Paths that differ from `base` in the working tree, plus untracked files."""
-    plain = ("-c", "core.quotePath=false")     # names as they are, not octal-escaped
-    changed = lines_of(git(root, *plain, "diff", "--name-only", base, check=False)) if base else []
-    untracked = lines_of(git(root, *plain, "ls-files", "--others", "--exclude-standard", check=False))
+    # -z: names exactly as they are, NUL-separated. Without it git quotes any
+    # name with a quote, tab, backslash, or non-ASCII byte, and the quoted form
+    # never matches a real file.
+    def names(out):
+        return [n for n in (out or "").split("\0") if n]
+    changed = names(git(root, "diff", "--name-only", "-z", base, check=False)) if base else []
+    untracked = names(git(root, "ls-files", "--others", "--exclude-standard", "-z", check=False))
     return sorted(set(changed) | set(untracked))
 
 
@@ -457,13 +461,13 @@ def stale_files(record, current):
 class ChangedFiles:
     """Files changed since a base, asked once per base."""
 
-    def __init__(self, root, docs):
-        self.root, self.docs, self.cache = root, docs, {}
+    def __init__(self, root, docs, commits):
+        self.root, self.docs, self.commits, self.cache = root, docs, commits, {}
 
     def since(self, base):
         """The changed paths outside the docs roots, or None when base is not a commit here."""
         if base not in self.cache:
-            ok = base and git(self.root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}", check=False)
+            ok = self.commits.resolve(base)
             self.cache[base] = None if not ok else [
                 f for f in changed_since(self.root, base)
                 if not any(f == d or f.startswith(d + "/") for d in self.docs)]
@@ -475,13 +479,30 @@ def docs_roots(profile):
             doc_root(profile, "features", "docs/features")]
 
 
-def same_commit(root, a, b):
-    """True when two refs name the same commit (a short and a full sha, say)."""
-    if a and b and (a.startswith(b) or b.startswith(a)):
-        return True      # the usual case, with no git call
-    ra = git(root, "rev-parse", "--verify", "--quiet", f"{a}^{{commit}}", check=False)
-    rb = git(root, "rev-parse", "--verify", "--quiet", f"{b}^{{commit}}", check=False)
-    return bool(ra) and ra == rb
+class Commits:
+    """Resolve many refs to full commit shas in one git call.
+
+    Two refs are the same commit only when git resolves both to one sha. A
+    shared prefix proves nothing: a short sha is cheap to collide with.
+    """
+
+    def __init__(self, root, refs):
+        wanted = sorted({r for r in refs if r and "\n" not in r})
+        self.shas = {}
+        if not wanted:
+            return
+        r = subprocess.run(["git", "cat-file", "--batch-check"], cwd=root, text=True, capture_output=True,
+                           input="".join(f"{ref}^{{commit}}\n" for ref in wanted))
+        for ref, line in zip(wanted, r.stdout.splitlines()):
+            parts = line.split()
+            if len(parts) >= 2 and parts[1] == "commit" and re.fullmatch(r"[0-9a-f]{40,64}", parts[0]):
+                self.shas[ref] = parts[0]
+
+    def resolve(self, ref):
+        return self.shas.get(ref)
+
+    def same(self, a, b):
+        return self.resolve(a) is not None and self.resolve(a) == self.resolve(b)
 
 
 def unstamped_files(record, changed):
@@ -540,6 +561,7 @@ def run_check(root, opts):
     fork = merge_base(root, default_ref(root, opts.default_branch))
     in_flight = set(changed_since(root, fork))
     failures, covered, not_run_total, by_person_total, open_records, checked = [], 0, 0, 0, [], 0
+    base_pairs = []
 
     for story in stories:
         if not is_covered(since, exempt, story.slug, story.sid):
@@ -574,8 +596,8 @@ def run_check(root, opts):
         elif stamped != (len(accepted), acceptance_hash(accepted)):
             problems.append(f"acceptance changed since stamp ({len(accepted)} lines now, {stamped[0]} stamped)")
         failures.extend(f"FAIL {name}: {p}" for p in problems)
-        if story.base and record.fields.get("base") and not same_commit(root, story.base, record.fields["base"]):
-            failures.append(f"FAIL {name}: record base differs from the story's Base ({story.base}); run stamp again")
+        if story.base and record.fields.get("base"):
+            base_pairs.append((name, story.base, record.fields["base"]))
         if story.open_by_status or rel in in_flight or real_rel(root, rel) in in_flight:
             open_records.append((name, record))
 
@@ -583,7 +605,12 @@ def run_check(root, opts):
         failures.append("FAIL repo: no default branch found, so open stories cannot be told from merged ones "
                         "(a shallow or single-branch clone?). Fetch it, or pass --default-branch REF")
     current = blob_hashes(root, sorted({p for _, r in open_records for p, _ in r.files if inside_repo(root, p)}))
-    changed = ChangedFiles(root, docs_roots(profile))
+    commits = Commits(root, [b for _, a, c in base_pairs for b in (a, c)]
+                      + [r.fields.get("base", "") for _, r in open_records])
+    for name, story_base, record_base in base_pairs:
+        if not commits.same(story_base, record_base):
+            failures.append(f"FAIL {name}: record base differs from the story's Base ({story_base}); run stamp again")
+    changed = ChangedFiles(root, docs_roots(profile), commits)
     for name, record in open_records:
         failures.extend(f"FAIL {name}: {p}" for p in stale_files(record, current) + unstamped_files(record, changed))
 
@@ -650,6 +677,54 @@ def add_proof_link(root, story, link):
         fh.write("".join(lines))
 
 
+def refuse_symlink(root, rel):
+    """stamp writes only to real paths: never through a symlink, even one that stays in the repo."""
+    if os.path.exists(os.path.join(root, rel)) or os.path.islink(os.path.join(root, rel)):
+        target = os.path.join(root, rel)
+    else:
+        target = os.path.dirname(os.path.join(root, rel))
+        rel = os.path.dirname(rel)
+    while not os.path.exists(target) and target != root:
+        target, rel = os.path.dirname(target), os.path.dirname(rel)
+    if os.path.realpath(target) != os.path.normpath(os.path.join(root, rel)):
+        raise CannotRun(f"refusing to write through a symlink: {rel}")
+
+
+def set_base(root, story, base):
+    """Keep the story's `**Base:**` line (a slice's `base:` key) equal to the base the stamp used."""
+    if story.kind == "tracker" or story.base == base:
+        return
+    lines = read_text(os.path.join(root, story.rel)).splitlines(keepends=True)
+    if story.kind == "slice":
+        ends = [i for i, l in enumerate(lines) if l.strip() == "---"]
+        if len(ends) < 2:
+            return
+        at = next((i for i in range(ends[0] + 1, ends[1]) if re.match(r"base:", lines[i])), None)
+        if at is None:
+            lines.insert(ends[1], f"base: {base}\n")
+        else:
+            lines[at] = f"base: {base}\n"
+    else:
+        last = at = None
+        for i, l in enumerate(lines):
+            if l.startswith("## "):
+                break
+            m = HEADER_RE.match(l)
+            if m:
+                last = i
+                if m.group(1).strip().lower() == "base":
+                    at = i
+        if at is not None:
+            lines[at] = f"**Base:** {base}\n"
+        elif last is not None:
+            lines.insert(last + 1, f"**Base:** {base}\n")
+        else:
+            return
+    story.text, story.base = "".join(lines), base
+    with open(os.path.join(root, story.rel), "w", encoding="utf-8") as fh:
+        fh.write(story.text)
+
+
 def run_stamp(root, opts):
     require_work_tree(root)
     profile = load_profile(root)
@@ -667,6 +742,7 @@ def run_stamp(root, opts):
         story.text = "## Acceptance\n\n" + "".join(f"- [ ] {text}\n" for _, text in acceptance_lines(body))
         if not inside_repo(root, story.rel):
             raise CannotRun(f"the saved acceptance file escapes the repo: {story.rel}")
+        refuse_symlink(root, story.rel)
         saved = os.path.join(root, story.rel)
         os.makedirs(os.path.dirname(saved), exist_ok=True)
         with open(saved, "w", encoding="utf-8") as fh:
@@ -677,6 +753,7 @@ def run_stamp(root, opts):
     rel = story.record if story.kind == "tracker" else record_path(root, profile, story)
     if not inside_repo(root, rel):
         raise CannotRun(f"the story's Proof link escapes the repo: {rel}")
+    refuse_symlink(root, rel)
     accepted = acceptance_lines(story.text)
     base = opts.base or story.base or merge_base(root, default_ref(root, opts.default_branch))
     if not base:
@@ -702,7 +779,9 @@ def run_stamp(root, opts):
         f"**Recorded:** {datetime.date.today().isoformat()}", "",
         "## Files", "", "| Path | Blob |", "|---|---|",
     ]
-    head += [f"| {f} | {blobs[f]} |" for f in files] + [""]
+    if any("\n" in f for f in files):
+        raise CannotRun("a changed file has a line break in its name; the record cannot list it")
+    head += [f"| {f.replace('|', chr(92) + '|')} | {blobs[f]} |" for f in files] + [""]
 
     full = os.path.join(root, rel)
     rest = ""
@@ -721,6 +800,8 @@ def run_stamp(root, opts):
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as fh:
         fh.write("\n".join(head) + "\n" + rest)
+    if opts.base:
+        set_base(root, story, base)
     add_proof_link(root, story, os.path.relpath(full, os.path.dirname(os.path.join(root, story.rel))))
     print(f"stamped {rel}: {len(files)} files, {len(accepted)} acceptance lines, commit {commit}, base {base}")
     return 0

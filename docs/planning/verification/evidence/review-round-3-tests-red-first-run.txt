@@ -1,0 +1,11 @@
+ERROR: test_Commits_PrefixOfAnotherString_IsNotTheSameCommit (tests.test_proof_check.ReviewRoundThree.test_Commits_PrefixOfAnotherString_IsNotTheSameCommit)
+FAIL: test_Check_StampedPathUnderDotGitInAnotherCase_NeverHashed (tests.test_proof_check.ReviewRoundThree.test_Check_StampedPathUnderDotGitInAnotherCase_NeverHashed)
+FAIL: test_Stamp_AcceptanceFileIsASymlinkInsideTheRepo_RefusesToWrite (tests.test_proof_check.ReviewRoundThree.test_Stamp_AcceptanceFileIsASymlinkInsideTheRepo_RefusesToWrite)
+FAIL: test_Stamp_BaseFlagOnASlice_KeepsTheSliceInStep (tests.test_proof_check.ReviewRoundThree.test_Stamp_BaseFlagOnASlice_KeepsTheSliceInStep)
+FAIL: test_Stamp_BaseFlagOnAStoryWithAnotherBase_KeepsTheStoryInStep (tests.test_proof_check.ReviewRoundThree.test_Stamp_BaseFlagOnAStoryWithAnotherBase_KeepsTheStoryInStep)
+FAIL: test_Stamp_FileNameWithAQuoteOrPipe_StampedAndWatched (tests.test_proof_check.ReviewRoundThree.test_Stamp_FileNameWithAQuoteOrPipe_StampedAndWatched)
+FAIL 01-01: A2 has no observed value
+FAIL 01-01: bad blob for src/a (run stamp again)
+FAIL 01-01: stale since 01cf1ad+dirty: src/a|b.py changed and is not in the stamp
+Ran 6 tests in 1.118s
+FAILED (failures=5, errors=1)

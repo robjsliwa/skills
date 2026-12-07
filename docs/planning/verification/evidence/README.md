@@ -11,7 +11,7 @@ criteria those phases carry. They are not checked by `proof_check.py`.
 | A6 | A fresh agent ran `diagnose` on a seeded bug | `a6-diagnose-notes.md`, `a6-red-proof.txt` |
 | A7 | The README's commands, run as written in a scratch repo | `a7-readme-commands.txt` |
 | A9 | Tests for `feature_map_check.py` and the parity test, seen failing | `feature-map-tests-red-first-run.txt`, `parity-tests-red-by-mutation.txt` |
-| Review rounds 1 and 2 | Tests for the review findings, seen failing before the fixes | `review-round-1-tests-red-first-run.txt`, `review-round-2-tests-red-first-run.txt` |
+| Review rounds 1 to 3 | Tests for the review findings, seen failing before the fixes | `review-round-1-tests-red-first-run.txt`, `review-round-2-tests-red-first-run.txt`, `review-round-3-tests-red-first-run.txt` |
 
 A5 was run before the Quick-depth map check was added; its report explains
 why the finding only fired at Standard depth, which is what prompted that
