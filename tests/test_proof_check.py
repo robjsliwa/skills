@@ -440,7 +440,7 @@ TRACKER_ROWS = [("A1", "`cart total SAVE10`", "`90.00`", "`90.00`", "[a1.txt](14
 
 
 class TrackerAndPerformedBy(RepoCase):
-    def test_Check_TrackerRecordWithSavedStory_UsesItsAcceptance(self):
+    def test_Check_TrackerRecord_UsesItsSavedAcceptanceLines(self):
         self.repo.profile()
         self.repo.record(TRACKER_RECORD, TRACKER_ROWS, acceptance=["Total reads 90.00."],
                          artifacts={"a1.txt": "90.00\n", "acceptance.md": ISSUE_ACCEPTANCE})
@@ -449,13 +449,13 @@ class TrackerAndPerformedBy(RepoCase):
         self.repo.write("docs/planning/shop/proof/142/acceptance.md", ISSUE_ACCEPTANCE + "- [ ] A second line.\n")
         self.assertFails(self.repo.proof_check(), "FAIL 142: A2 has no row")
 
-    def test_Check_TrackerRecordWithoutSavedStory_Fails(self):
+    def test_Check_TrackerRecordWithoutSavedAcceptance_Fails(self):
         self.repo.profile()
         self.repo.record(TRACKER_RECORD, TRACKER_ROWS, acceptance=["Total reads 90.00."],
                          artifacts={"a1.txt": "90.00\n"})
         self.assertFails(self.repo.proof_check(), "FAIL 142: no saved acceptance lines (expected docs/planning/shop/proof/142/acceptance.md)")
 
-    def test_Stamp_AcceptanceFrom_CopiesStoryMd(self):
+    def test_Stamp_AcceptanceFrom_SavesOnlyTheAcceptanceLines(self):
         self.repo.profile()
         self.repo.write("app.py", "x = 1\n")
         base = self.repo.commit("base")
@@ -474,7 +474,7 @@ class TrackerAndPerformedBy(RepoCase):
         self.assertIn("| app.py |", record)
         self.assertIn("| A1 |", record)
 
-    def test_Stamp_TrackerStoryAgain_ReusesSavedStory(self):
+    def test_Stamp_TrackerStoryAgain_ReusesSavedAcceptance(self):
         self.repo.profile()
         base = self.repo.commit("base")
         self.repo.record(TRACKER_RECORD, TRACKER_ROWS, acceptance=["Total reads 90.00."],
@@ -628,6 +628,63 @@ class ReviewFindings(RepoCase):
         code, out = self.repo.proof_check()
         self.assertEqual(code, 0, out)
         self.assertIn("note: 1 rows were performed by a person, with no saved output", out)
+
+
+class ReviewRoundTwo(RepoCase):
+    FILES = ("src/discount.py", "web/cart.html")
+
+    def test_Stamp_AcceptanceFileIsASymlinkOutOfTheRepo_RefusesToWrite(self):
+        self.repo.profile()
+        victim = os.path.join(os.path.dirname(self.repo.root), "victim2-" + os.path.basename(self.repo.root))
+        with open(victim, "w") as fh:
+            fh.write("keep me\n")
+        self.addCleanup(os.remove, victim)
+        os.makedirs(self.repo.path("docs/planning/shop/proof/142"))
+        os.symlink(victim, self.repo.path("docs/planning/shop/proof/142/acceptance.md"))
+        self.repo.write("tmp/issue.md", ISSUE_BODY)
+        code, out = self.repo.proof_check("stamp", "shop/142", "--acceptance-from", self.repo.path("tmp/issue.md"),
+                                          "--base", "HEAD")
+        self.assertEqual(code, 2, out)
+        self.assertIn("escapes the repo", out)
+        with open(victim) as fh:
+            self.assertEqual(fh.read(), "keep me\n")
+
+    def test_Check_RecordBaseDiffersFromTheStorysBase_Fails(self):
+        rel, base = stamped_story(self.repo)
+        self.repo.commit("work")
+        self.repo.record(RECORD, GOOD_ROWS, acceptance=ACC, artifacts=GOOD_ARTIFACTS, files=(), commit="9c41e07",
+                         base=self.repo.git("rev-parse", "--short", "HEAD"))
+        self.assertFails(self.repo.proof_check(), f"FAIL 01-01: record base differs from the story's Base ({base})")
+
+    def test_Check_ProofLinkThroughASymlinkedFolder_StillOpen(self):
+        stamped_story(self.repo, status="done")
+        self.repo.record(RECORD, GOOD_ROWS, acceptance=ACC, artifacts=GOOD_ARTIFACTS, files=self.FILES, commit="9c41e07")
+        os.symlink("proof", self.repo.path("docs/planning/shop/p2"))
+        story = "docs/planning/shop/stories/01-01-a-story.md"
+        self.repo.write(story, self.repo.read(story).replace("**Serves:** R1\n", "**Serves:** R1\n**Proof:** ../p2/01-01.md\n"))
+        self.repo.write("web/cart.html", "<p>changed after proof</p>\n")
+        self.assertFails(self.repo.proof_check(), "stale since 9c41e07: web/cart.html changed")
+
+    def test_Stamp_NonAsciiFileName_StampedAndWatched(self):
+        rel, _ = stamped_story(self.repo)
+        self.repo.write("src/café.py", "x = 1\n")
+        code, out = self.repo.proof_check("stamp", rel)
+        self.assertEqual(code, 0, out)
+        record = self.repo.read(RECORD)
+        self.assertIn("| src/café.py | ", record)
+        self.assertNotIn("| src/café.py | - |", record)
+        self.repo.write("src/café.py", "x = 2\n")
+        code, out = self.repo.proof_check()
+        self.assertIn("src/café.py changed", out)
+
+    def test_Check_StampedPathUnderDotGit_Refused(self):
+        stamped_story(self.repo)
+        self.repo.record(RECORD, GOOD_ROWS, acceptance=ACC, artifacts=GOOD_ARTIFACTS, files=self.FILES, commit="9c41e07")
+        text = self.repo.read(RECORD).replace("| web/cart.html |", "| .git/config | 0000000000 |\n| web/cart.html |")
+        self.repo.write(RECORD, text)
+        code, out = self.repo.proof_check()
+        self.assertIn("FAIL 01-01: stamped path escapes the repo: .git/config", out)
+        self.assertNotIn("0000000000 ->", out)
 
 
 if __name__ == "__main__":

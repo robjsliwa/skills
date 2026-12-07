@@ -356,7 +356,14 @@ def inside_repo(root, rel):
     if os.path.isabs(rel):
         return False
     full = os.path.realpath(os.path.join(root, rel))
-    return os.path.commonpath([full, root]) == root
+    if os.path.commonpath([full, root]) != root:
+        return False
+    return os.path.relpath(full, root).split(os.sep)[0] != ".git"
+
+
+def real_rel(root, rel):
+    """A repo-relative path with symlinks resolved, as git names the file."""
+    return os.path.relpath(os.path.realpath(os.path.join(root, rel)), root)
 
 
 def record_path(root, profile, story):
@@ -413,8 +420,9 @@ def lines_of(out):
 
 def changed_since(root, base):
     """Paths that differ from `base` in the working tree, plus untracked files."""
-    changed = lines_of(git(root, "diff", "--name-only", base, check=False)) if base else []
-    untracked = lines_of(git(root, "ls-files", "--others", "--exclude-standard", check=False))
+    plain = ("-c", "core.quotePath=false")     # names as they are, not octal-escaped
+    changed = lines_of(git(root, *plain, "diff", "--name-only", base, check=False)) if base else []
+    untracked = lines_of(git(root, *plain, "ls-files", "--others", "--exclude-standard", check=False))
     return sorted(set(changed) | set(untracked))
 
 
@@ -465,6 +473,15 @@ class ChangedFiles:
 def docs_roots(profile):
     return [doc_root(profile, "planning", "docs/planning"), doc_root(profile, "pairing", "docs/pairing"),
             doc_root(profile, "features", "docs/features")]
+
+
+def same_commit(root, a, b):
+    """True when two refs name the same commit (a short and a full sha, say)."""
+    if a and b and (a.startswith(b) or b.startswith(a)):
+        return True      # the usual case, with no git call
+    ra = git(root, "rev-parse", "--verify", "--quiet", f"{a}^{{commit}}", check=False)
+    rb = git(root, "rev-parse", "--verify", "--quiet", f"{b}^{{commit}}", check=False)
+    return bool(ra) and ra == rb
 
 
 def unstamped_files(record, changed):
@@ -557,7 +574,9 @@ def run_check(root, opts):
         elif stamped != (len(accepted), acceptance_hash(accepted)):
             problems.append(f"acceptance changed since stamp ({len(accepted)} lines now, {stamped[0]} stamped)")
         failures.extend(f"FAIL {name}: {p}" for p in problems)
-        if story.open_by_status or rel in in_flight:
+        if story.base and record.fields.get("base") and not same_commit(root, story.base, record.fields["base"]):
+            failures.append(f"FAIL {name}: record base differs from the story's Base ({story.base}); run stamp again")
+        if story.open_by_status or rel in in_flight or real_rel(root, rel) in in_flight:
             open_records.append((name, record))
 
     if checked and not fork:
@@ -646,6 +665,8 @@ def run_stamp(root, opts):
         story.title = next((l[2:].strip() for l in body.splitlines() if l.startswith("# ")), "")
         # Keep only the acceptance lines: the story itself stays in the tracker.
         story.text = "## Acceptance\n\n" + "".join(f"- [ ] {text}\n" for _, text in acceptance_lines(body))
+        if not inside_repo(root, story.rel):
+            raise CannotRun(f"the saved acceptance file escapes the repo: {story.rel}")
         saved = os.path.join(root, story.rel)
         os.makedirs(os.path.dirname(saved), exist_ok=True)
         with open(saved, "w", encoding="utf-8") as fh:
@@ -712,7 +733,7 @@ def main(argv=None):
     if command == "stamp":
         ap.add_argument("story", help="a story or slice path, or <slug>/<id>")
         ap.add_argument("--base", metavar="SHA", help="the commit the story started from")
-        ap.add_argument("--acceptance-from", metavar="FILE", help="a saved tracker issue body")
+        ap.add_argument("--acceptance-from", metavar="FILE", help="a tracker issue saved to a temp file; only its acceptance lines are kept")
     ap.add_argument("--root", default=".", help="the repo (default: current directory)")
     ap.add_argument("--default-branch", metavar="REF", help="what open stories are compared with")
     opts = ap.parse_args(argv)

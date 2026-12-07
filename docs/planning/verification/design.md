@@ -622,7 +622,12 @@ become checks).
     is not in the clone. For an open story it also fails on a file changed
     since the base that the stamp does not list, which closes both a deleted
     row and a file added after the proof. `performed by` rows are counted in
-    a note line.
+    a note line. Round 2 added: the saved acceptance file is held inside the
+    repo too, paths under `.git` are refused, a record's base must match the
+    story's `Base`, a proof link through a symlinked folder still counts as
+    open, and file names are read unquoted so non-ASCII names are stamped.
+    Still open by design: a tracker story has no `Base` line of its own, so
+    its record's base is taken on trust.
 
 Known limits, not addressed: the profile that switches the checks on can be
 edited in the same pull request the checks guard; several stories built on one branch share

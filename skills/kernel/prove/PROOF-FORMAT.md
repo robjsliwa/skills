@@ -135,6 +135,7 @@ any problem.
 | `FAIL 01-02: bad blob for <path>` | a Files row with an empty or malformed hash; run `stamp` again |
 | `FAIL 01-02: stamped path escapes the repo: <path>` | a Files row pointing outside the repo; it is not read |
 | `FAIL 01-02: proof link escapes the repo` | the story's `Proof` link points outside the repo; `stamp` refuses to write there |
+| `FAIL 01-02: record base differs from the story's Base (4b20aa1)` | the record was stamped from another base than the story names; run `stamp` again |
 | `FAIL 01-02: base 4b20aa1 is not a commit in this clone` | the record's base is missing, usually a shallow clone |
 | `FAIL repo: no default branch found ...` | the script cannot tell open stories from merged ones; fetch the default branch or pass `--default-branch` |
 | `FAIL 142: no saved acceptance lines (expected <path>)` | a tracker record without its `acceptance.md` |

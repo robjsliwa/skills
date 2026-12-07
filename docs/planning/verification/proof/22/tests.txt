@@ -52,6 +52,11 @@ test_Check_PerformedByRows_AreCountedInANote (test_proof_check.ReviewFindings.te
 test_Check_ProofLinkOutsideTheRepo_Fails (test_proof_check.ReviewFindings.test_Check_ProofLinkOutsideTheRepo_Fails) ... ok
 test_Check_StampedPathOutsideTheRepo_FailsWithoutHashingIt (test_proof_check.ReviewFindings.test_Check_StampedPathOutsideTheRepo_FailsWithoutHashingIt) ... ok
 test_Stamp_ProofLinkOutsideTheRepo_RefusesToWrite (test_proof_check.ReviewFindings.test_Stamp_ProofLinkOutsideTheRepo_RefusesToWrite) ... ok
+test_Check_ProofLinkThroughASymlinkedFolder_StillOpen (test_proof_check.ReviewRoundTwo.test_Check_ProofLinkThroughASymlinkedFolder_StillOpen) ... ok
+test_Check_RecordBaseDiffersFromTheStorysBase_Fails (test_proof_check.ReviewRoundTwo.test_Check_RecordBaseDiffersFromTheStorysBase_Fails) ... ok
+test_Check_StampedPathUnderDotGit_Refused (test_proof_check.ReviewRoundTwo.test_Check_StampedPathUnderDotGit_Refused) ... ok
+test_Stamp_AcceptanceFileIsASymlinkOutOfTheRepo_RefusesToWrite (test_proof_check.ReviewRoundTwo.test_Stamp_AcceptanceFileIsASymlinkOutOfTheRepo_RefusesToWrite) ... ok
+test_Stamp_NonAsciiFileName_StampedAndWatched (test_proof_check.ReviewRoundTwo.test_Stamp_NonAsciiFileName_StampedAndWatched) ... ok
 test_Check_AcceptanceLineWithoutRow_Fails (test_proof_check.RowChecks.test_Check_AcceptanceLineWithoutRow_Fails) ... ok
 test_Check_ArtifactMissing_Fails (test_proof_check.RowChecks.test_Check_ArtifactMissing_Fails) ... ok
 test_Check_ArtifactOutsideProofFolder_Fails (test_proof_check.RowChecks.test_Check_ArtifactOutsideProofFolder_Fails) ... ok
@@ -103,12 +108,12 @@ test_Stamp_UnknownStory_Exits2 (test_proof_check.Stamp.test_Stamp_UnknownStory_E
 test_Check_EscapedPipeInCell_ParsedAsOneCell (test_proof_check.TrackerAndPerformedBy.test_Check_EscapedPipeInCell_ParsedAsOneCell) ... ok
 test_Check_PerformedByRowThatDisagrees_Fails (test_proof_check.TrackerAndPerformedBy.test_Check_PerformedByRowThatDisagrees_Fails) ... ok
 test_Check_PerformedByRow_PassesWithoutArtifact (test_proof_check.TrackerAndPerformedBy.test_Check_PerformedByRow_PassesWithoutArtifact) ... ok
-test_Check_TrackerRecordWithSavedStory_UsesItsAcceptance (test_proof_check.TrackerAndPerformedBy.test_Check_TrackerRecordWithSavedStory_UsesItsAcceptance) ... ok
-test_Check_TrackerRecordWithoutSavedStory_Fails (test_proof_check.TrackerAndPerformedBy.test_Check_TrackerRecordWithoutSavedStory_Fails) ... ok
-test_Stamp_AcceptanceFrom_CopiesStoryMd (test_proof_check.TrackerAndPerformedBy.test_Stamp_AcceptanceFrom_CopiesStoryMd) ... ok
-test_Stamp_TrackerStoryAgain_ReusesSavedStory (test_proof_check.TrackerAndPerformedBy.test_Stamp_TrackerStoryAgain_ReusesSavedStory) ... ok
+test_Check_TrackerRecordWithoutSavedAcceptance_Fails (test_proof_check.TrackerAndPerformedBy.test_Check_TrackerRecordWithoutSavedAcceptance_Fails) ... ok
+test_Check_TrackerRecord_UsesItsSavedAcceptanceLines (test_proof_check.TrackerAndPerformedBy.test_Check_TrackerRecord_UsesItsSavedAcceptanceLines) ... ok
+test_Stamp_AcceptanceFrom_SavesOnlyTheAcceptanceLines (test_proof_check.TrackerAndPerformedBy.test_Stamp_AcceptanceFrom_SavesOnlyTheAcceptanceLines) ... ok
+test_Stamp_TrackerStoryAgain_ReusesSavedAcceptance (test_proof_check.TrackerAndPerformedBy.test_Stamp_TrackerStoryAgain_ReusesSavedAcceptance) ... ok
 
 ----------------------------------------------------------------------
-Ran 109 tests in 16.386s
+Ran 114 tests in 17.096s
 
 OK
