@@ -20,6 +20,7 @@
   <a href="#-finding-things-out">Finding things out</a> ·
   <a href="#-stories-people-can-see">Stories</a> ·
   <a href="#-reviewing-a-change">Review</a> ·
+  <a href="#-proving-it-works">Proving it works</a> ·
   <a href="#-pictures-in-the-docs">Pictures</a> ·
   <a href="#-skill-reference">Reference</a>
 </p>
@@ -60,7 +61,13 @@ flowchart TB
 Every mode reads and writes the same files in your repo, so you can switch
 modes per story without losing anything.
 
-**What's new in 2.4:** `professor`, which teaches any subject one lesson at a
+**New: proving it works.** Green tests are not proof. Two kernel skills,
+`feature-map` and `prove`, give every story a record of what was actually
+observed, checked by a script that also says when the code has moved since.
+A vague "the discount box is broken" now resolves to a named feature before
+any code is touched. See [Proving it works](#-proving-it-works), and
+[adopting it mid-project](#adopting-in-a-project-at-phase-n).
+**In 2.4:** `professor`, which teaches any subject one lesson at a
 time: a lecture deck built step by step, then a lab that builds the next slice
 of a real project, then office hours and a teach-back, with spaced practice
 instead of a quiz. It stands on three new kernel skills, `learner`, `slides`,
@@ -148,6 +155,12 @@ That's it. `/start` reads what is already in the repo (a trail in progress, a
 plan, an open lesson, an active pairing slice) and points you at the next step. You can
 also skip it and call any mode directly.
 
+**After upgrading the skills, run `/repo-setup` again** in each repo. It keeps
+what the profile already says and adds what is new. In a repo with finished
+stories it switches on the feature map and proof from the next story on,
+without redoing anything: see
+[Adopting in a project at phase N](#adopting-in-a-project-at-phase-n).
+
 ---
 
 ## 🧭 The five modes
@@ -228,7 +241,7 @@ the next skill picks up from disk.
 | 3. Design | `/solution-design` | `design.md`: the how, with C4 container and behaviour diagrams; `CLAUDE.md`; ADRs |
 | 4. Phase | `/vertical-slice-phasing` | `phases.md`: build order, walking skeleton first, with a story map |
 | 5. Stories | `/elaborate-current-phase` | stories for this phase only, each one a change a person can see |
-| 6. Build | `/tdd` or `/code-along` | the code, one story per session; then `/review-change` and `/pr`; optionally `/test-along` to verify it yourself |
+| 6. Build | `/tdd` or `/code-along` | the code, one story per session, ending with the feature map updated and a proof record of what was observed; then `/review-change`, which performs the checks again, and `/pr`, whose Testing section quotes the record; optionally `/test-along` to verify it yourself |
 | 7. Next phase | `/elaborate-current-phase` | the next phase's stories, re-derived from the real code |
 
 ```text
@@ -457,11 +470,24 @@ wrong thing.
 | Axis | The question | What it reads |
 |---|---|---|
 | Standards | Does it follow this repo's rules? | `CLAUDE.md`, `REVIEW.md`, the working agreement, a short list of code smells |
-| Spec | Does it do what was promised? | The story, slice, or PR; it also runs the checks and the Demo |
-| Decisions | Does it respect what we already decided? | ADRs, `GLOSSARY.md`, `CONTEXT.md`, the stack |
+| Spec | Does it do what was promised? | The story, slice, or PR; it runs the checks and the Demo itself, and reads the proof record only to learn what was claimed |
+| Decisions | Does it respect what we already decided? | ADRs, `GLOSSARY.md`, `CONTEXT.md`, the stack, the feature map |
 | Security | Can it be abused? | The source your profile picks (below) |
 
 It reports and stops there. It does not fix anything or approve anything.
+
+Three of its rules come from [Proving it works](#-proving-it-works):
+
+- **Spec performs the checks again.** The builder's proof record is a claim.
+  The Spec reviewer writes down what it saw before comparing, and reports a
+  finding when its own observation disagrees.
+- **Decisions watches the feature map.** A diff that changes what a user sees
+  (a label, a message, a route) with no change under `docs/features/` is a
+  finding.
+- **Two more smells.** A test that asserts on its own mock or mirrors the
+  implementation, so it cannot fail. And a comment that explains away a
+  shortcut ("skipping validation for now"), which is where missing work gets
+  written down instead of done.
 
 ### The flow
 
@@ -486,7 +512,7 @@ can also just ask: "deep review this."
 
 | Depth | When | Reviewers | Verifiers |
 |---|---|---|---|
-| Quick | Only prose changed, or under 30 lines with no new file or dependency | Spec, plus Security if code changed | 1 |
+| Quick | Only prose changed, or under 30 lines with no new file or dependency | Spec, plus Security and the feature map check if code changed | 1 |
 | Standard | Everything else | All four | 2, plus a third on a split vote |
 | Deep | Auth, payments, migrations, public APIs, CI, infrastructure, or a path listed in `REVIEW.md` | All four | 3 |
 
@@ -517,9 +543,13 @@ When a finding names a class of bug, every instance gets fixed at once. If round
 3 still reports something Important, the skill stops and asks you to rethink the
 approach instead of grinding on.
 
-**5. Fix it at the source.** When a finding keeps coming back, `pair-ship`
-proposes moving it into `REVIEW.md`, `CLAUDE.md`, or a lint rule. Past review
-rounds are only kept in pairing journals, so this works in the pairing flow.
+**5. Fix it at the source.** When a finding keeps coming back, `review-change`
+names it and proposes one home, in this order: a lint rule or a test, then a
+hook, then `REVIEW.md`, then `CLAUDE.md`. A check that runs every time beats
+a line an agent can read and skip. A new lint rule, test, or hook needs red
+proof: it is run against the offending code and seen failing before it
+counts. This works in every mode; `pair-ship` hands it the past review
+rounds from the pairing journals.
 
 ### Security on any agent
 
@@ -593,8 +623,14 @@ confirms it, so it stays, because here a false alarm is cheaper than a broken
 deploy. You decide what to do with it.
 
 **The same comment three PRs running.** Reviewers keep flagging handlers that
-skip the tenant check. `pair-ship` notices the repeat and proposes a line in
-`REVIEW.md`, or better, a lint rule, so the next review need not raise it.
+skip the tenant check. `review-change` notices the repeat and proposes a lint
+rule, run once against a handler without the check to see it fail, so the
+next review need not raise it.
+
+**A label changed, the map did not.** The diff renames "Total" to "Amount
+due" in the cart and its tests. Nothing under `docs/features/` changed, and
+the Order total feature file still says "Total". Decisions reports it, and
+the fix is one line in the feature file.
 
 ### Using it
 
@@ -604,12 +640,280 @@ skip the tenant check. `pair-ship` notices the repeat and proposes a line in
 /pair-ship                             # review, rounds, and the merge gate
 ```
 
-Before any of this, `tdd` has one fresh agent look at the diff, which clears the
-cheap mistakes first. Afterwards, the `pr` skill records the review and requires
+Before any of this, `tdd` has recorded proof of what it observed and had one
+fresh agent look at the diff, which clears the cheap mistakes first. Afterwards, the `pr` skill records the review and requires
 `Testing`, `Risk`, and `How to revert`, which the person who asked for the
 change signs off on.
 
 The approach follows [How the Claude Code team does code review](https://claude.dev/blog/solving-code-review-at-anthropic/).
+
+---
+
+## ✅ Proving it works
+
+### Why green tests are not proof
+
+An agent stops when the work looks done. Tests that pass tell you the code
+agrees with its tests, and an agent that wrote both can make them agree
+without the change ever working for a person. Writing plausible code got
+cheap. Knowing whether to trust it did not. So these skills spend effort
+where the cost now is, on a few beliefs:
+
+- **Done means observed.** A story is done when every acceptance line has a
+  record of what was seen, not when the suite is green.
+- **Use it the way a person would.** Start the app, do the steps, read the
+  result. Every feature keeps numbered steps for doing exactly that.
+- **The builder does not grade itself.** The builder records what it saw; a
+  reviewer in a fresh context performs the checks again.
+- **Evidence expires.** When the code moves, a script says the proof is
+  stale. Nobody has to remember.
+- **A check only counts once it has failed.** A test that has never been red
+  has not shown it can catch anything.
+- **Corrections become checks.** A rule in a file can be read and skipped. A
+  test or lint rule runs every time and says pass or fail.
+
+Two kernel skills carry this: `feature-map` and `prove`. `tdd`, `pairing`,
+`code-along`, `review-change`, `pr`, and `diagnose` use them.
+
+### The feature map
+
+People say "the discount box is broken." Code is organised some other way.
+The feature map, in `docs/features/`, is the list of what the product does
+from the user's side: an index, and one short file per feature.
+
+```markdown
+# Discount box
+
+**Status:** verified 9c41e07
+
+## Where
+Route `/cart`, the field labelled "Discount code" under the order total,
+and the "Apply" button beside it.
+
+## Code
+- `web/templates/cart.html` (the field and its error text)
+- `src/shop/discount.py` (`apply_code`)
+
+## Setup
+`make seed` creates the cart `demo` with one item at 100.00 and the code `SAVE10`.
+
+## What the user sees
+- A valid code: the total drops to 90.00 and "SAVE10 applied" shows under it.
+- An unknown code: "That code isn't valid" in red; the total is unchanged.
+
+## How to see it
+1. Run `make run`, then `make seed`.
+2. Open `http://localhost:8080/cart/demo`.
+3. Type `SAVE10` in "Discount code" and press "Apply".
+4. Expect: the total reads `90.00`.
+```
+
+- Given a vague reference, `start`, `light`, `diagnose`, and `tdd` read the
+  index and **name the feature before touching code**. The index has an
+  "Also called" column ("coupon, promo code") for the words people really
+  use. No match means the agent says so and asks.
+- Every story carries a `**Features:**` line. A story that changes what the
+  user sees updates the feature file in the same change.
+- "How to see it" is what the builder performs to prove a story, and what
+  gets re-run for every feature before a phase is closed, because a story
+  proves its own change and can still break a neighbour.
+- `verified <sha>` means someone performed the steps on that commit.
+  Anything else is `unverified: <reason>`.
+
+### The proof record
+
+When a story is built, `prove` writes a record beside it,
+`docs/planning/<feature>/proof/NN-MM.md`: one row per acceptance line, with
+the check performed, what was expected, what was observed, and the saved
+output the value came from. A check that could not be performed says so.
+
+```markdown
+**Commit:** 9c41e07+dirty
+**Base:** 4b20aa1
+**Acceptance:** 3 lines, hash 5e1a0c2d
+
+## Files
+| Path | Blob |
+|---|---|
+| src/shop/discount.py | 3f1c9e2d0a |
+| web/templates/cart.html | a07d551be4 |
+
+## Checks
+| # | Check performed | Expected | Observed | Artifact |
+|---|---|---|---|---|
+| A1 | `curl -s localhost:8080/cart/demo?code=SAVE10 \| grep total` | `total: 90.00` | `total: 90.00` | [a1-total.txt](01-02/a1-total.txt) |
+| A2 | `curl -s localhost:8080/cart/demo?code=NOPE` | `That code isn't valid` | `That code isn't valid` | [a2-unknown.txt](01-02/a2-unknown.txt) |
+| A3 | Apply SAVE10 on a phone | `90.00` | not run: needs a phone. Step: open /cart/demo, apply SAVE10, expect 90.00 | - |
+
+## Would not catch
+Codes applied in the admin panel. Currencies other than USD.
+```
+
+The agent writes the rows. A script writes everything above them (the
+commit, and every file the story changed with its content hash) and then
+rules on the record. Here the page still shows the old total, the tests are
+green, and the builder records what it saw:
+
+```text
+$ python3 docs/agents/checks/proof_check.py
+FAIL 01-02: A1 expected "total: 90.00", observed "total: 100.00"
+checked 4 stories, 4 covered, 1 not run rows, 1 failures
+```
+
+Green tests with a failing row mean a test is missing. `tdd` writes that
+test, sees it fail, fixes the code, performs the row again, and stamps:
+
+```text
+$ python3 docs/agents/checks/proof_check.py stamp shop/01-02
+stamped docs/planning/shop/proof/01-02.md: 3 files, 3 acceptance lines, commit 9c41e07+dirty, base 4b20aa1
+$ python3 docs/agents/checks/proof_check.py
+checked 4 stories, 4 covered, 1 not run rows, 0 failures
+```
+
+Later a review fix edits the template and nobody re-runs the demo:
+
+```text
+$ python3 docs/agents/checks/proof_check.py
+FAIL 01-02: stale since 9c41e07: web/templates/cart.html changed (a07d551be4 -> 0c33e1f2aa)
+```
+
+The `pr` skill builds the PR's `Testing` section from this record, row for
+row, and keeps the `not run` rows, so the person approving sees what was
+expected, what was observed, and what nobody ran. `review-change` reads the
+record only to learn what was claimed, then performs the checks itself.
+
+Your profile says what counts as evidence for each kind of change, and
+`/repo-setup` asks once:
+
+```markdown
+## Proof
+Since: all
+Check: python3 docs/agents/checks/feature_map_check.py && python3 docs/agents/checks/proof_check.py
+UI: a value read from the rendered page, with the app running; screenshots support it
+API: the status line and the asserted field of the response
+CLI: the command and the asserted line of its output
+```
+
+A screenshot or a recording supports a row. It never replaces the value.
+
+### Red proof
+
+A regression test written after the fix passes the first time it runs, which
+proves nothing. So `diagnose` and `tdd` run it once against the code
+**without** the fix and journal the failing output as a `Red proof` entry
+before the fix goes back in. The same holds for any check made from a
+correction: a new lint rule is run on the offending code first.
+
+```markdown
+### 2026-12-07 Red proof: total ignores the discount code
+**Evidence:** `AssertionError: total after SAVE10: expected 90.00, got 100.00`
+without the fix; green with it restored.
+```
+
+### The two scripts
+
+Both are Python 3, standard library only, and run in well under two seconds
+on a repo with hundreds of stories. `/repo-setup` copies them into
+`docs/agents/checks/` so CI, a pre-commit hook, and people without the skills
+can run them. They exit 0 on a pass, 1 when a check fails, 2 when they cannot
+run.
+
+```bash
+python3 docs/agents/checks/feature_map_check.py    # index rows, required sections, every story's Features line
+python3 docs/agents/checks/proof_check.py          # a row per acceptance line, values match, nothing stale
+python3 docs/agents/checks/proof_check.py stamp shop/01-02        # write the record's header from git
+python3 docs/agents/checks/feature_map_check.py touching cart.py  # which features does this file belong to?
+```
+
+`pair-ship` runs both before review and treats a failure like a failed test.
+On Claude Code, `/repo-setup` can also write a project-level `verify` skill
+that runs your full check and both scripts. It never installs one globally,
+and this kernel has no skill named `verify`, because a global one would
+replace the host's own `/verify` in every repo.
+
+**One-way doors.** Some actions cannot be taken back: a deploy, a production
+migration, sending, deleting, publishing, paying. List them under `## Doors`
+in the profile. The skills already ask for a yes before these, and
+`/repo-setup` offers to turn the list into host rules (ask every time, or a
+hard block) that hold whatever the model does.
+
+### What this does not catch
+
+- **The wrong story.** Proof shows the story's acceptance lines hold. Whether
+  it was the right story is still the critic's job and yours.
+- **A forged record.** An agent could write a fake output file. The scripts
+  make that a deliberate act instead of a slip of memory, and the reviewer
+  performing the checks again is what catches it.
+- **Anything no acceptance line asks about.** Each record ends with "Would
+  not catch"; read it.
+- **Rows marked `not run`.** They are honest gaps, shown in the PR, and they
+  are still gaps.
+- **Old code.** Staleness is checked while a story is open. After the merge,
+  the feature file's `verified <sha>` is the living claim, and it is
+  re-performed when a story touches the feature or a phase closes.
+
+### Adopting in a project at phase N
+
+You are mid-phase 2, with a phase of done stories behind you and one story in
+flight. Nothing finished gets redone.
+
+1. **Upgrade the skills, then run `/repo-setup` again** in the repo. It sees
+   done stories and no `## Proof` section, and takes the adoption path.
+2. **It sets a baseline**: the first story that is not `done`. It shows you
+   the line and asks once. Everything before the baseline is left alone,
+   forever.
+
+   ```markdown
+   ## Proof
+   Since: shop/02-03
+   ```
+
+3. **It copies the two check scripts** into `docs/agents/checks/` and adds
+   `Docs / Features` and the evidence rules to the profile.
+4. **Open stories get a `Features:` line.** Your in-progress story and the
+   ready ones. Done stories are not touched.
+5. **`feature-map` backfills the map** from the done stories: it groups them
+   into features, shows you the grouping to correct, and writes each file
+   from the stories' Acceptance, Demo, Verification, and `As built` notes.
+   Where a later story changed an earlier one, the later one wins. Every file
+   starts `unverified`. If it cannot tell which of two stories is current, it
+   marks the file `unverified: conflicting stories` and asks you.
+6. **You pick how the backfilled features get verified**: all at once now
+   (each "How to see it" is performed and stamped `verified <sha>`), or
+   lazily, the first time a story touches the feature. A demo that no longer
+   works is handed to `/diagnose`.
+7. **Retro proof is offered only** for done stories touching paths under
+   `## Always deep` in `REVIEW.md`. Say no and nothing happens.
+8. **Both checks pass**, and you carry on. Your in-progress story gets its
+   proof record when it reaches "Perform the Demo".
+9. **When you close the phase**, `/elaborate-current-phase` performs every
+   feature's "How to see it" next to the phase's definition-of-done script
+   and reports what failed.
+
+| Story when you adopt | What happens to it |
+|---|---|
+| `done` | Nothing. Not edited, not re-proven. |
+| `in-progress` (or `in-lesson`) | Gets a `Features:` line now, and its proof at "Perform the Demo". |
+| `ready` | Gets a `Features:` line now. |
+
+```mermaid
+flowchart TD
+  up["Upgrade the skills"] --> rs["Run /repo-setup again"]
+  rs --> base["Baseline: the first story not done<br/>done stories are left alone"]
+  base --> copy["Check scripts copied to<br/>docs/agents/checks/"]
+  copy --> open["In-progress and ready stories<br/>get a Features line"]
+  open --> bf["feature-map backfills the map<br/>every file unverified"]
+  bf --> pick{"Verify now, or lazily?"}
+  pick -- now --> run["Perform each How to see it"]
+  pick -- lazily --> go
+  run --> ok{"Still works?"}
+  ok -- yes --> stamp["Stamp verified sha"]
+  ok -- no --> diag["Hand to /diagnose"]
+  stamp --> go["Both checks exit 0, carry on"]
+  diag --> go
+  go --> story["In-progress story: proof at<br/>Perform the Demo"]
+  story --> close["Phase close: every feature's<br/>How to see it is performed"]
+```
 
 ---
 
@@ -659,7 +963,9 @@ CONTEXT.md                 who uses the system, what's outside it, why it exists
 GLOSSARY.md                the project's language; every skill uses these words
 CLAUDE.md                  the agent contract (stack, layering, definition of done)
 docs/
-  agents/profile.md        tracker, docs locations, test and run commands, diagram settings
+  agents/profile.md        tracker, docs locations, test and run commands, diagram settings, what counts as proof
+  agents/checks/           the two check scripts, copied in by repo-setup for CI and hooks
+  features/                the feature map: README.md (the index) and one file per feature
   adr/NNNN-*.md            decisions that are hard to reverse
   research/<topic>/        a trail: map.md, nodes/, findings/, spikes/, prototypes/, report.md
   spikes/NNNN-*.md         spike briefs outside a trail (the code stays on spike/<slug> branches)
@@ -669,6 +975,8 @@ docs/
     design.md              solution-design
     phases.md              vertical-slice-phasing
     stories/NN-MM-*.md     to-story or light (or issues in your tracker)
+    proof/NN-MM.md         prove: what was observed for each acceptance line
+    proof/NN-MM/           the saved outputs the observed values came from
     mockups/*.html         wireframe sidecars
     lessons/NN-MM-*.md     code-along, with debriefs
   pairing/                 the pairing memory bank
@@ -702,15 +1010,17 @@ are always files.
 
 | Skill | What it does |
 |---|---|
-| `repo-setup` | Writes `docs/agents/profile.md`; migrates 1.x repos. |
+| `repo-setup` | Writes `docs/agents/profile.md`; migrates 1.x repos. Re-run after an upgrade, it adopts the feature map and proof in a repo at phase N: a baseline, the check scripts, a backfilled map, and optional host rules for one-way doors. |
 | `interview` | One question per turn, a recommendation every turn. **Align** on intent and language, or **decide** a tree of coupled decisions. Draws a picture and asks what's wrong with it. |
 | `glossary` | Owns `GLOSSARY.md`, `CONTEXT.md`, and the ADR format; challenges fuzzy terms the moment they appear. |
 | `visualize` | Mermaid notation guide, C4 style, mockup sidecars, the validator, and the docs viewer. |
 | `story` | The story format, splitting patterns, and the critic. |
-| `tdd` | Builds a story task by task, red-green-refactor, then performs the demo. |
-| `diagnose` | A gated loop for hard bugs: red signal first, then hypotheses, then the fix. |
-| `review-change` | Parallel reviews of a change on four axes: standards, spec (the story or slice), decisions (ADRs, glossary), and security, scaled to the change's risk. Fresh verifiers vote on each finding before you see it. See [Reviewing a change](#-reviewing-a-change). |
-| `pr` | Writes and opens the PR in every mode, from the journal: why, a Mermaid picture of the type that fits the change, what/why/how per concern, the rationale journal with dead ends, decisions, evidence. |
+| `tdd` | Builds a story task by task, red-green-refactor, then updates the feature map, performs the demo, and records the proof. |
+| `feature-map` | The product from the user's side: an index and one file per feature (where it lives, the labels, the code behind it, what the user sees, numbered steps to see it working). Turns "the discount box" into a named feature before code is touched. Backfills a map from done stories. See [Proving it works](#-proving-it-works). |
+| `prove` | The proof record for a story or slice: one row per acceptance line with the check, expected, observed, and saved output; stamped by a script with the commit and the hash of every file touched, and checked for missing rows, mismatches, and stale evidence. `not run` is always an allowed answer. |
+| `diagnose` | A gated loop for hard bugs: red signal first, then hypotheses, then the fix, pinned by a regression test that was seen failing without the fix. |
+| `review-change` | Parallel reviews of a change on four axes: standards, spec (the story or slice, with the proof's checks performed again), decisions (ADRs, glossary, the feature map), and security, scaled to the change's risk. Fresh verifiers vote on each finding before you see it. Repeated findings become a lint rule or test. See [Reviewing a change](#-reviewing-a-change). |
+| `pr` | Writes and opens the PR in every mode, from the journal: why, a Mermaid picture of the type that fits the change, what/why/how per concern, the rationale journal with dead ends, decisions, and a Testing section copied from the proof record. |
 | `research` | A background agent answers a factual question from primary sources, cited; or a recon of what the repo already has. |
 | `learner` | The learner's record in a teaching workspace: mission, syllabus, resources, learning records, the spaced practice queue, glossary, notes. Shared by `professor`, `teach-me`, and `code-along`. |
 | `slides` | A lecture deck as one HTML page: a 16:9 canvas that builds step by step over a transcript, keyboard navigation, a handout view, and a checker that flags overflow, crowding, and overlapping labels and screenshots every step. |
@@ -819,6 +1129,7 @@ See [`INSTALL.md`](skills/engineering/go-boilerplate/INSTALL.md) for headless us
 
 ```bash
 python3 scripts/check-skills.py                               # frontmatter, unique names, no outside dependencies
+python3 -m unittest discover -s tests                         # the two check scripts, every exit condition
 python3 skills/kernel/visualize/scripts/mermaid_check.py .    # every Mermaid block parses
 bash scripts/list-skills.sh                                   # list skill folders
 ```
@@ -835,8 +1146,9 @@ these skills, are in [`docs/planning/`](docs/planning/), with their decisions in
 
 ```text
 skills/
-  kernel/        repo-setup, interview, glossary, visualize, story, tdd, diagnose, review-change,
-                 pr, research, spike, prototype, learner, slides, fact-check
+  kernel/        repo-setup, interview, glossary, visualize, story, tdd, feature-map, prove,
+                 diagnose, review-change, pr, research, spike, prototype, learner, slides,
+                 fact-check
   modes/         start, light, trailblazer
   engineering/   write-requirements, solution-design, vertical-slice-phasing,
                  elaborate-current-phase, to-story, code-along, test-along, go-boilerplate

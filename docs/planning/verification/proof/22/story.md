@@ -1,9 +1,7 @@
-# 01-03: Dana gets the same proof for slices, tracker stories, and older stories
-
-**Status:** ready
 **Phase:** 1, proof skeleton
-**Blocked by:** 01-02 Approver sees when a proof record no longer matches the code
+**Blocked by:** #21
 **Serves:** R9, R10, R13, R20, R29
+**Features:** none (this repo ships skills and has no feature map of its own yet)
 
 ## Scenario
 
@@ -38,17 +36,17 @@ existed stays out of the way.
 
 ## Acceptance
 
-- [ ] When a pair finishes a slice, the agent leaves its record, and the
+- [x] When a pair finishes a slice, the agent leaves its record, and the
   record's rows map to the slice's numbered acceptance checks. A slice that
   is shipping or later without one is reported. (R29)
-- [ ] A story with no tasks is checked like any other. (R29)
-- [ ] A story kept in a tracker is checked against the issue text saved with
+- [x] A story with no tasks is checked like any other. (R29)
+- [x] A story kept in a tracker is checked against the issue text saved with
   its record. (R9)
-- [ ] A row a person performed reads `performed by <name>: <what they saw>`
+- [x] A row a person performed reads `performed by <name>: <what they saw>`
   and is accepted without a saved file. (R10)
-- [ ] Stories before the adoption baseline, and stories listed as exempt,
+- [x] Stories before the adoption baseline, and stories listed as exempt,
   are skipped. (R13, R20)
-- [ ] The check finishes in under two seconds on a repo with 200 stories.
+- [x] The check finishes in under two seconds on a repo with 200 stories.
   (R13)
 
 ## Out of scope
@@ -57,10 +55,10 @@ Writing the baseline during adoption (phase 4). The PR (01-04).
 
 ## Tasks
 
-- [ ] T1: Slices and older stories
-- [ ] T2: Tracker records and performed-by rows
-- [ ] T3: Baseline coverage and speed
-- [ ] T4: Pairing and tracker flows write the record
+- [x] T1: Slices and older stories
+- [x] T2: Tracker records and performed-by rows
+- [x] T3: Baseline coverage and speed
+- [x] T4: Pairing and tracker flows write the record
 
 ### T1: Slices and older stories
 
@@ -172,3 +170,7 @@ python3 -m unittest discover -s tests                                  # expect:
 python3 skills/kernel/prove/scripts/proof_check.py --root <scratch>    # expect: 3 covered, 0 failures
 python3 scripts/check-skills.py                                        # expect: exit 0
 ```
+
+---
+Plan: `docs/planning/verification/phases.md` (phase 1, was story 01-03). Design: `docs/planning/verification/design.md`.
+

@@ -1,0 +1,195 @@
+.......................FFF..FFF.EFFEEEFEFFEF
+======================================================================
+ERROR: test_Stamp_BaseFlag_OverridesTheStory (tests.test_proof_check.Stamp.test_Stamp_BaseFlag_OverridesTheStory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 250, in test_Stamp_BaseFlag_OverridesTheStory
+    files = self.repo.read(RECORD).split("## Files")[1].split("## Checks")[0]
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 80, in read
+    with open(self.path(rel), encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/k_/1f3p4mmx47z6482js29y0n5h0000gn/T/skills-test-tbxf3846/docs/planning/shop/proof/01-01.md'
+
+======================================================================
+ERROR: test_Stamp_CleanTree_CommitNotMarkedDirty (tests.test_proof_check.Stamp.test_Stamp_CleanTree_CommitNotMarkedDirty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 210, in test_Stamp_CleanTree_CommitNotMarkedDirty
+    self.assertIn(f"**Commit:** {head}\n", self.repo.read(RECORD))
+                                           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 80, in read
+    with open(self.path(rel), encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/k_/1f3p4mmx47z6482js29y0n5h0000gn/T/skills-test-pi7k4isf/docs/planning/shop/proof/01-01.md'
+
+======================================================================
+ERROR: test_Stamp_DirtyTree_CommitMarkedDirty (tests.test_proof_check.Stamp.test_Stamp_DirtyTree_CommitMarkedDirty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 204, in test_Stamp_DirtyTree_CommitMarkedDirty
+    self.assertIn(f"**Commit:** {base}+dirty", self.repo.read(RECORD))
+                                               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 80, in read
+    with open(self.path(rel), encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/k_/1f3p4mmx47z6482js29y0n5h0000gn/T/skills-test-7izc3trx/docs/planning/shop/proof/01-01.md'
+
+======================================================================
+ERROR: test_Stamp_DocsRootsExcluded (tests.test_proof_check.Stamp.test_Stamp_DocsRootsExcluded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 195, in test_Stamp_DocsRootsExcluded
+    files = self.repo.read(RECORD).split("## Files")[1].split("## Checks")[0]
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 80, in read
+    with open(self.path(rel), encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/k_/1f3p4mmx47z6482js29y0n5h0000gn/T/skills-test-o81uc_li/docs/planning/shop/proof/01-01.md'
+
+======================================================================
+ERROR: test_Stamp_NewRecord_PrefillsOneRowPerAcceptanceLine (tests.test_proof_check.Stamp.test_Stamp_NewRecord_PrefillsOneRowPerAcceptanceLine)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 215, in test_Stamp_NewRecord_PrefillsOneRowPerAcceptanceLine
+    record = self.repo.read(RECORD)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 80, in read
+    with open(self.path(rel), encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/k_/1f3p4mmx47z6482js29y0n5h0000gn/T/skills-test-cs6482zl/docs/planning/shop/proof/01-01.md'
+
+======================================================================
+ERROR: test_Stamp_ThenFilledRows_CheckPasses (tests.test_proof_check.Stamp.test_Stamp_ThenFilledRows_CheckPasses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 272, in test_Stamp_ThenFilledRows_CheckPasses
+    record = self.repo.read(RECORD)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 80, in read
+    with open(self.path(rel), encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/k_/1f3p4mmx47z6482js29y0n5h0000gn/T/skills-test-s12hc50l/docs/planning/shop/proof/01-01.md'
+
+======================================================================
+FAIL: test_Check_AcceptanceEditedAfterStamp_Fails (tests.test_proof_check.Staleness.test_Check_AcceptanceEditedAfterStamp_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 324, in test_Check_AcceptanceEditedAfterStamp_Fails
+    self.assertFails(self.repo.proof_check(),
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : checked 1 stories, 1 covered, 0 not run rows, 0 failures
+
+
+======================================================================
+FAIL: test_Check_DefaultBranchFlag_DecidesWhatIsOpen (tests.test_proof_check.Staleness.test_Check_DefaultBranchFlag_DecidesWhatIsOpen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 350, in test_Check_DefaultBranchFlag_DecidesWhatIsOpen
+    self.assertFails(self.repo.proof_check("--default-branch", "release"), "stale since 9c41e07")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : checked 1 stories, 1 covered, 0 not run rows, 0 failures
+
+
+======================================================================
+FAIL: test_Check_DoneStoryOnABranch_StillCheckedForStaleness (tests.test_proof_check.Staleness.test_Check_DoneStoryOnABranch_StillCheckedForStaleness)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 311, in test_Check_DoneStoryOnABranch_StillCheckedForStaleness
+    self.assertFails(self.repo.proof_check(), "stale since 9c41e07: web/cart.html changed")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : checked 1 stories, 1 covered, 0 not run rows, 0 failures
+
+
+======================================================================
+FAIL: test_Check_RecordWithoutStamp_Fails (tests.test_proof_check.Staleness.test_Check_RecordWithoutStamp_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 336, in test_Check_RecordWithoutStamp_Fails
+    self.assertFails(self.repo.proof_check(), "FAIL 01-01: record not stamped")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : checked 1 stories, 1 covered, 0 not run rows, 0 failures
+
+
+======================================================================
+FAIL: test_Check_StampedFileDeleted_FailsAsStale (tests.test_proof_check.Staleness.test_Check_StampedFileDeleted_FailsAsStale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 304, in test_Check_StampedFileDeleted_FailsAsStale
+    self.assertFails(self.repo.proof_check(), "FAIL 01-01: stale since 9c41e07: web/cart.html changed")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : checked 1 stories, 1 covered, 0 not run rows, 0 failures
+
+
+======================================================================
+FAIL: test_Check_StampedFileEdited_FailsNamingSha (tests.test_proof_check.Staleness.test_Check_StampedFileEdited_FailsNamingSha)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 299, in test_Check_StampedFileEdited_FailsNamingSha
+    self.assertFails(self.repo.proof_check(), "FAIL 01-01: stale since 9c41e07: web/cart.html changed")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : checked 1 stories, 1 covered, 0 not run rows, 0 failures
+
+
+======================================================================
+FAIL: test_Stamp_BySlugAndId_FindsTheStory (tests.test_proof_check.Stamp.test_Stamp_BySlugAndId_FindsTheStory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 242, in test_Stamp_BySlugAndId_FindsTheStory
+    self.assertEqual(code, 0, out)
+AssertionError: 2 != 0 : usage: proof_check.py [-h] [--root ROOT] [--default-branch REF]
+proof_check.py: error: unrecognized arguments: stamp shop/01-01
+
+
+======================================================================
+FAIL: test_Stamp_ChangedAndUntrackedFiles_ListedWithBlobs (tests.test_proof_check.Stamp.test_Stamp_ChangedAndUntrackedFiles_ListedWithBlobs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 183, in test_Stamp_ChangedAndUntrackedFiles_ListedWithBlobs
+    self.assertEqual(code, 0, out)
+AssertionError: 2 != 0 : usage: proof_check.py [-h] [--root ROOT] [--default-branch REF]
+proof_check.py: error: unrecognized arguments: stamp docs/planning/shop/stories/01-01-a-story.md
+
+
+======================================================================
+FAIL: test_Stamp_ExistingRecord_KeepsChecksRows (tests.test_proof_check.Stamp.test_Stamp_ExistingRecord_KeepsChecksRows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 227, in test_Stamp_ExistingRecord_KeepsChecksRows
+    self.assertNotIn("0000000", record)
+AssertionError: '0000000' unexpectedly found in "# Proof\n\n**Commit:** 0000000\n**Base:** 0000000\n**Acceptance:** 2 lines, hash deadc5de\n**Recorded:** 2026-12-07\n\n## Files\n\n| Path | Blob |\n|---|---|\n\n## Checks\n\n| # | Check performed | Expected | Observed | Artifact |\n|---|---|---|---|---|\n| A1 | `cart total SAVE10` | `90.00` | `90.00` | [a1.txt](01-01/a1.txt) |\n| A2 | `cart total NOPE` | That code isn't valid | That code isn't valid | [a2.txt](01-01/a2.txt) |\n\n## Would not catch\n\nNothing listed.\n"
+
+======================================================================
+FAIL: test_Stamp_NoBase_Exits2 (tests.test_proof_check.Stamp.test_Stamp_NoBase_Exits2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 261, in test_Stamp_NoBase_Exits2
+    self.assertIn("no base: pass --base or add **Base:** to the story", out)
+AssertionError: 'no base: pass --base or add **Base:** to the story' not found in 'usage: proof_check.py [-h] [--root ROOT] [--default-branch REF]\nproof_check.py: error: unrecognized arguments: stamp docs/planning/shop/stories/01-01-a-story.md\n'
+
+======================================================================
+FAIL: test_Stamp_StoryWithoutProofLine_GainsIt (tests.test_proof_check.Stamp.test_Stamp_StoryWithoutProofLine_GainsIt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 235, in test_Stamp_StoryWithoutProofLine_GainsIt
+    self.assertIn(f"**Base:** {base}\n**Proof:** ../proof/01-01.md\n", story)
+AssertionError: '**Base:** 828130c\n**Proof:** ../proof/01-01.md\n' not found in '# 01-01: Owner applies a discount\n\n**Status:** in-progress\n**Phase:** 1\n**Serves:** R1\n**Base:** 828130c\n\n## Scenario\n\nA person wants a thing.\n\n## Acceptance\n\n- [ ] Total reads 90.00.\n- [ ] Unknown code shows a message.\n\n## Tasks\n\n- [x] T1: something\n'
+
+======================================================================
+FAIL: test_Stamp_UnknownStory_Exits2 (tests.test_proof_check.Stamp.test_Stamp_UnknownStory_Exits2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 267, in test_Stamp_UnknownStory_Exits2
+    self.assertIn("no story", out)
+AssertionError: 'no story' not found in 'usage: proof_check.py [-h] [--root ROOT] [--default-branch REF]\nproof_check.py: error: unrecognized arguments: stamp shop/09-09\n'
+
+----------------------------------------------------------------------
+Ran 44 tests in 3.903s
+
+FAILED (failures=12, errors=6)

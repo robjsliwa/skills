@@ -27,6 +27,9 @@ phase at a time, and it is the return arrow that makes the planning loop a loop.
 - Lessons and their debriefs under `docs/planning/<slug>/lessons/`, when the
   phase was built with `code-along`. The debriefs and the stories' `As built`
   sections record where the code diverged from the design and why.
+- The feature map (`docs/features/`, the `feature-map` skill), when the repo
+  has one: what the product does today from the user's side, and how to see
+  each feature working.
 - The codebase, which is the ground truth for every built phase.
 
 ## 1. Establish where you are
@@ -38,15 +41,24 @@ done.
 - If the current phase already has stories and every one is done (`Status: done`,
   or a closed issue), run the phase's lines from the definition-of-done script in
   `phases.md` and check that every requirement its traceability table assigns to
-  the phase has a story. If both hold, mark the phase done; the next planned phase
-  becomes current. If a line fails, a requirement has no story, or the statuses
-  look stale against `git log`, report it and ask before assuming.
+  the phase has a story. Next to that script, use the whole product once: perform
+  every feature's "How to see it" from the feature map, not only the features this
+  phase built, because a story proves its own change and can still break a
+  neighbour. Set each feature's status to `verified <sha>` or
+  `unverified: demo failed <date>`, and run the two check scripts (the profile's
+  `Proof / Check`). Report what failed, by feature and step. A feature whose demo
+  no longer works goes to `diagnose` before the phase is closed. If everything
+  holds, mark the phase done; the next planned phase becomes current. If a line
+  fails, a requirement has no story, a feature's demo fails, or the statuses look
+  stale against `git log`, report it and ask before assuming.
 - If it has stories and some are still open (`ready`, `in-progress`, or
   `in-lesson`; `ready-for-agent` in v1 stories),
   report the frontier and stop. There is nothing to elaborate yet. An open
   lesson (`status: open`) means the next step is a `code-along` debrief.
-- Built phases are evidence. Read their real ports, adapters, and schema, and note
-  what turned out harder or easier than the design assumed. Where the phase was
+- Built phases are evidence. Read their real ports, adapters, and schema, and the
+  feature map beside them, and note what turned out harder or easier than the
+  design assumed. The feature files say what a user can already do, in the user's
+  words, which is what the next phase's stories build on. Where the phase was
   built with `code-along`, read every debrief and `As built` section too: they
   say why the code differs, which the code alone cannot.
 - Later phases stay at the resolution phasing left them: a named capability, a
@@ -69,8 +81,8 @@ Before exploding, check the phase against the built code:
 ## 3. Explode the current phase
 
 Invoke `to-story` with the current phase (its scope, acceptance checkpoint,
-seams, and its section of the story map), the design doc, and the reconciliation
-notes. Constrain it to this phase only. It finds the changes a person would see,
+seams, and its section of the story map), the design doc, the feature map, and
+the reconciliation notes. Constrain it to this phase only. It finds the changes a person would see,
 gives each story its tasks with the design carried in, runs the critic, quizzes
 the user, and publishes. If built phases changed what a person can do, redraw the
 story map in `phases.md` first.
@@ -88,7 +100,10 @@ hand-off, not left for the build to discover. Commit.
 - [ ] Every requirement the traceability table assigns to this phase has a story,
       or the gap is reported.
 - [ ] Later phases remain sketches, untouched.
-- [ ] The built phases' real code was read, not just the original design.
+- [ ] The built phases' real code and the feature map were read, not just the
+      original design.
+- [ ] Before a phase was marked done, every feature's "How to see it" was
+      performed and the failures were reported.
 - [ ] Every divergence from the phased design is recorded under `Drift`, with its
       cause.
 - [ ] If later phases are now invalidated, re-phasing is recommended rather than

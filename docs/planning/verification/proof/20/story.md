@@ -1,9 +1,7 @@
-# 01-01: An agent finishing a story leaves proof the approver checks with one command
-
-**Status:** ready
 **Phase:** 1, proof skeleton
 **Blocked by:** none
 **Serves:** R9, R10, R12, R13
+**Features:** none (this repo ships skills and has no feature map of its own yet)
 
 ## Scenario
 
@@ -38,18 +36,18 @@ them without asking the agent.
 
 ## Acceptance
 
-- [ ] A story finished with `tdd` has a proof record with one row per
+- [x] A story finished with `tdd` has a proof record with one row per
   acceptance line, and the check passes. (R9, R12)
-- [ ] Every observed value in the record is copied from a saved output file,
+- [x] Every observed value in the record is copied from a saved output file,
   and the check fails when it is not found there or the file is missing.
   (R10, R13)
-- [ ] A story marked done with no record, a line with no row, and a story
+- [x] A story marked done with no record, a line with no row, and a story
   with no acceptance lines are each reported by name. (R13)
-- [ ] A row whose observed value differs from its expected value is reported.
+- [x] A row whose observed value differs from its expected value is reported.
   (R13)
-- [ ] A check the agent could not do here reads `not run: <reason>`, with the
+- [x] A check the agent could not do here reads `not run: <reason>`, with the
   step and expected result for a person, and the check accepts it. (R10)
-- [ ] When observed differs from expected while the tests pass, `tdd` writes
+- [x] When observed differs from expected while the tests pass, `tdd` writes
   the missing test first, then fixes, then records again. (R12)
 
 ## Out of scope
@@ -59,10 +57,10 @@ and the adoption baseline (01-03). The PR and the README (01-04).
 
 ## Tasks
 
-- [ ] T1: Parser and CLI contract
-- [ ] T2: Row checks
-- [ ] T3: The prove skill and PROOF-FORMAT
-- [ ] T4: tdd wiring
+- [x] T1: Parser and CLI contract
+- [x] T2: Row checks
+- [x] T3: The prove skill and PROOF-FORMAT
+- [x] T4: tdd wiring
 
 ### T1: Parser and CLI contract
 
@@ -219,3 +217,7 @@ python3 -m unittest discover -s tests                                  # expect:
 python3 skills/kernel/prove/scripts/proof_check.py --root <scratch>    # expect: 0 failures
 python3 scripts/check-skills.py                                        # expect: exit 0
 ```
+
+---
+Plan: `docs/planning/verification/phases.md` (phase 1, was story 01-01). Design: `docs/planning/verification/design.md`.
+

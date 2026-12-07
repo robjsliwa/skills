@@ -576,6 +576,48 @@ The vendored copies of the scripts (decision 7) and the Also-called column
 | R30 to R33 | `README.md`, `CHANGELOG.md`, `.claude-plugin/plugin.json` |
 | R34 | ADR 0006 |
 
+## As built (2026-12-07)
+
+Changes made while building, each small enough not to reopen the design. The
+first three came from checking the design against the practices in the
+source talk (builders test only what they just built; corrections should
+become checks).
+
+1. **Neighbour rows.** `feature_map_check.py touching` lists the features
+   whose `## Code` paths a change touched, from paths or a proof record's
+   `## Files` table. `prove` performs their "How to see it" and records rows
+   keyed `F1..`. The proof check holds any extra row to the same rules as an
+   `A` row. (G1, R28 brought forward to the story)
+2. **Corrections become checks in the builders too.** `tdd` and `pairing`
+   offer a test or lint rule when the user corrects the same thing twice,
+   with red proof, using the order of homes `review-change` owns. (R17, R19)
+3. **Quick reviews still check the map.** At Quick depth `review-change` runs
+   the one Decisions check for a user-visible change with no map diff. The
+   first walk-through showed that a small label change, the likeliest case
+   for R6, would otherwise skip Decisions entirely. (R6, A5)
+4. **A record must be stamped.** `FAIL <id>: record not stamped` when a
+   record has no `Commit` or `Acceptance` header, so a hand-written record
+   cannot dodge staleness.
+5. **Ids in output.** `FAIL <id>:` uses the bare id when it is unique in the
+   repo and `<slug>/<id>` when two slugs share it. The summary adds
+   `T tracker records` only when there are any.
+6. **Tracker ids are free-form.** Any `proof/<id>.md` no story file claims is
+   a tracker record, read against `proof/<id>/story.md`. An id that is not
+   numeric is always covered by the baseline.
+7. **Adoption writes a stub for a started story's new feature**, marked
+   `unverified: being built by <id>`, because R7 fails a non-ready story that
+   names a missing feature and A4 needs both checks at exit 0.
+8. **`feature_map_check.py` never calls git** and runs outside a work tree.
+   Only `proof_check.py` exits 2 for "not a git work tree".
+9. **Open means differs from the default branch.** With a remote, that is
+   `origin/HEAD`; with none, local `main` or `master`. A record committed
+   straight to a default branch with no remote is treated as merged.
+
+Known limits, not addressed: several stories built on one branch share
+touched files, so finishing a later one makes an earlier open record stale
+until it is stamped again; and the map check does not verify that `Code`
+paths exist.
+
 ## Out of scope (deferred)
 
 - Open question 3, behind the reserved `Inventory:` key.

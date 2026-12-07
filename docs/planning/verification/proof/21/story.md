@@ -1,9 +1,7 @@
-# 01-02: Approver sees when a proof record no longer matches the code
-
-**Status:** ready
 **Phase:** 1, proof skeleton
-**Blocked by:** 01-01 An agent finishing a story leaves proof the approver checks with one command
+**Blocked by:** #20
 **Serves:** R9, R13
+**Features:** none (this repo ships skills and has no feature map of its own yet)
 
 ## Scenario
 
@@ -36,14 +34,14 @@ merges, the record is history and is not checked for staleness.
 
 ## Acceptance
 
-- [ ] The record lists every file the story changed, new files included, and
+- [x] The record lists every file the story changed, new files included, and
   the commit it was taken on. The agent never types the list. (R9, R13)
-- [ ] Editing or deleting a listed file makes the check fail, naming the
+- [x] Editing or deleting a listed file makes the check fail, naming the
   commit and the file. (R13)
-- [ ] Changing the story's acceptance lines after the record was stamped
+- [x] Changing the story's acceptance lines after the record was stamped
   makes the check fail. (R13)
-- [ ] Writing the record itself never makes it stale. (R13)
-- [ ] A story that has merged is not failed for staleness. (R13)
+- [x] Writing the record itself never makes it stale. (R13)
+- [x] A story that has merged is not failed for staleness. (R13)
 
 ## Out of scope
 
@@ -51,9 +49,9 @@ Slices, tracker stories, and the adoption baseline (01-03). The PR (01-04).
 
 ## Tasks
 
-- [ ] T1: stamp
-- [ ] T2: Staleness and acceptance hash
-- [ ] T3: Base line, and stamping in prove and tdd
+- [x] T1: stamp
+- [x] T2: Staleness and acceptance hash
+- [x] T3: Base line, and stamping in prove and tdd
 
 ### T1: stamp
 
@@ -155,3 +153,7 @@ python3 skills/kernel/prove/scripts/proof_check.py --root <scratch>; echo $?
 # expect: "FAIL 01-01: stale since <sha>: <file> changed ..." and 1
 python3 scripts/check-skills.py                                         # expect: exit 0
 ```
+
+---
+Plan: `docs/planning/verification/phases.md` (phase 1, was story 01-02). Design: `docs/planning/verification/design.md`.
+

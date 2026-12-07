@@ -64,14 +64,23 @@ Full journal: the slice or story file above.
 
 ## Testing
 
-How this was tested, with the commands that ran and what they returned, then
-what those checks would not catch.
+Copied from the proof record (`docs/planning/invoicing/proof/01-02.md`), one
+row per acceptance line. `not run` rows stay, with their reason.
 
-- [x] A1. Three-line invoice totals correctly: `go test ./invoice -run TestTotal` passes
-- [x] A2. Halves round to even: table test, 6 cases
-- Before: `TestTotal/halves` got 1001, want 1000. After: pass.
+| # | Acceptance | Check performed | Expected | Observed |
+|---|---|---|---|---|
+| A1 | A three-line invoice totals to the sum of its lines | `invoice show examples/s1-3-2.json` | `Total 10.00` | `Total 10.00` |
+| A2 | Halves round to even | `invoice show examples/halves.json` | `Total 10.00` | `Total 10.00` |
+| A3 | The total prints on the PDF | open the PDF from the mail client | `Total 10.00` | not run: needs a mail client. Step: send the invoice to yourself, open the PDF, expect Total 10.00 |
+
+- Proof stamped on <sha>. `proof_check.py`: `checked 6 stories, 2 covered, 1 not run rows, 0 failures`.
+- Red proof: `TestTotal/halves` got 1001, want 1000 without the fix; passes with it.
 - Full check: `make check` green on <sha>.
-- Not covered: rounding against the live payment provider; tested with a fake.
+- **Would not catch:** rounding against the live payment provider (tested
+  with a fake); invoices in currencies other than USD.
+
+With no proof record, the first line reads `No proof record`, followed only by
+the commands that actually ran and what they returned.
 
 ## Review
 

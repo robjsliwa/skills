@@ -53,12 +53,20 @@ Start at the first stage that is not done; each stage is safe to re-enter.
 
 ## 1. Preflight
 
-1. Run every acceptance check in the slice and tick each one that passes,
-   with its evidence noted. A check that fails sends the work back to the
-   `pairing` loop. Set the slice and `STATE.md` to `shipping` and commit,
-   e.g. `chore(pairing): acceptance verified`, so the tree is clean for the
-   update in step 3.
-2. Run the agreement's full check (tests, lint, format, typecheck).
+1. Read the slice's proof record (`docs/pairing/proof/NNNN.md`, the `prove`
+   skill). If there is none, or a row is empty, go back to the `pairing`
+   loop's close-out and record it. Tick each acceptance line whose row holds
+   a matching observed value, and name every `not run` row to the user. Set
+   the slice and `STATE.md` to `shipping` and commit, e.g.
+   `chore(pairing): acceptance verified`, so the tree is clean for the update
+   in step 3.
+2. Run the agreement's full check (tests, lint, format, typecheck), then both
+   check scripts: the `prove` skill's `proof_check.py` and the `feature-map`
+   skill's `feature_map_check.py` (the profile's `Proof / Check` line runs
+   both). Treat a failure of either like a failed check: missing proof, a
+   value that disagrees, stale proof, or a broken feature map sends the work
+   back to the `pairing` loop. Nothing is reviewed on evidence that does not
+   hold.
 3. Update from the default branch per the agreement (`git fetch`, then rebase
    or merge), set `base` to the new merge base, and run the full check
    again. Resolve conflicts as a pairing step, journaled.
@@ -67,8 +75,12 @@ Start at the first stage that is not done; each stage is safe to re-enter.
 5. If the agreement squashes, leave `wip` commits; otherwise offer to tidy
    them with the user before pushing.
 
-Done when the full check is green at HEAD on top of the current default
-branch, and every acceptance box is ticked.
+If the update in step 3 changed a stamped file, the proof check reports the
+record stale: re-perform the affected rows and stamp again, as `prove` says.
+
+Done when the full check and both check scripts pass at HEAD on top of the
+current default branch, and every acceptance box is ticked or its `not run`
+reason is in front of the user.
 
 ## 2. Write the PR body
 
@@ -131,19 +143,21 @@ Take each finding one at a time. The user picks a disposition:
 
 - **Fix now**: run it through the `pairing` step loop (propose, build, prove,
   journal, commit), and push. When the finding names a class of bug, fix every
-  instance in this one step, not just the line it cites.
+  instance in this one step, not just the line it cites. A fix changes
+  stamped files, so re-perform the proof rows it could affect, stamp again,
+  and run both check scripts before the next round.
 - **Defer**: a `later` row in `ROADMAP.md`, linked from the PR. An Important
   Security finding cannot be deferred.
 - **Dismiss**: one line of reason. For a Security finding that reason goes in
   the PR, so a false positive is cleared on the record.
 
-**Fix it at the source.** Before closing the round, look for a repeat: the same
-class of finding in an earlier round or in the `Review round` entries of past
-slices, whether it was fixed or dismissed each time. Propose one home for it,
-on a yes as its own journaled step: a rule or a skip in `REVIEW.md`, a
-convention in `CLAUDE.md`, or a lint rule, which beats both when the check can
-be mechanical. If the finding came from a false positive, the rule says what
-not to flag.
+**Fix it at the source.** `review-change` now names repeated findings itself
+and proposes a home for each (a lint rule or test first, then a hook, then
+`REVIEW.md`, then `CLAUDE.md`). Give it what it needs to see the repeat: pass
+the `Review round` entries of this slice and of past slices along with the
+findings. On the user's yes, make the rule as its own journaled step. A new
+lint rule, test, or hook is run against the offending code and seen failing
+before it counts; journal that as a `Red proof` entry.
 
 Journal one `Review round N` entry with the head sha it reviewed as
 `Reviewed: <sha>` and its depth, listing every finding, its tag, and its disposition.
@@ -192,7 +206,9 @@ next piece from `ROADMAP.md`, with `/clear` then `/pair-slice` (or `/pair`).
 
 - **The journal is the source of the PR body.** If the PR needs a reason the
   journal lacks, add the journal entry first, then the PR line.
-- **Every claim has evidence**: a run, a commit, or a link.
+- **Every claim has evidence**: a run, a commit, or a link. The proof record
+  holds the evidence for acceptance, and both check scripts pass before
+  review.
 - **Merging and opening PRs need a yes in chat.** Each time, not once per
   session.
 - **Never commit to the default branch**, and never force-push it.

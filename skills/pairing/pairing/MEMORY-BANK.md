@@ -15,6 +15,8 @@ docs/pairing/
                          acceptance, plan, journal.
   slices/NNNN-<slug>.pr.md  Local mode only: the PR body, when there is no
                          remote to open a PR on.
+  proof/NNNN.md          prove skill. What was observed for each acceptance
+                         line, with saved outputs in proof/NNNN/.
 GLOSSARY.md              glossary skill. The language: terms, definitions,
                          _Avoid_ words.
 CONTEXT.md               glossary skill. System context: the C4 level 1
@@ -22,6 +24,8 @@ CONTEXT.md               glossary skill. System context: the C4 level 1
 docs/adr/NNNN-*.md       glossary skill's ADR format. Hard-to-reverse decisions.
 docs/agents/profile.md   repo-setup. Tracker, docs paths, commands, diagram
                          settings. The agreement builds on it.
+docs/features/           feature-map skill. The product from the user's side:
+                         an index and one file per feature.
 docs/detours/NNNN-*.md   detour skill. A gap taken to a clean context; the
                          answer comes back in its Return section.
 CLAUDE.md                A short "## Pairing" block pointing here.
@@ -115,7 +119,9 @@ branch: feat/0003-invoice-totals
 base: 9c41e07           # merge base with main; updated after each update from main
 source: S1 §3.2
 adrs: [0002, 0004]      # ADRs this slice must respect or created
+features: invoice-totals   # feature slugs this slice changes or creates, or none (<reason>)
 pr:                     # number or URL once opened
+proof:                  # ../proof/0003.md, written by the prove skill's stamp
 started: 2026-10-08
 ---
 
@@ -171,7 +177,9 @@ person does and sees, and one Mermaid diagram of the user-visible slice drawn
 via `visualize`. It is written for a human; the rest of the file is for the
 pair. A slice has no `Tasks` section: plan steps play that role, and they are
 smaller than story tasks. Acceptance lines are observable and each names its
-check. The plan has three to eight steps, step 1 tiny; it is rewritten freely
+check; each becomes one row of the slice's proof record, keyed by its `A`
+number. `features` names the feature files the slice changes (the
+`feature-map` skill's format). The plan has three to eight steps, step 1 tiny; it is rewritten freely
 as we learn, and the journal records why it changed. Slice files written
 before the header existed are read as they are.
 
@@ -200,6 +208,11 @@ Entry kinds, in the heading after the date:
 
 - `Step N: <title> (<mode>)`: a plan step. Mode records who wrote it.
 - `Debug: <symptom>`: hypotheses tried, which held, how it was found.
+- `Red proof`: a regression test, or a check made from a correction or a
+  repeated review finding, run against the code without the fix; the entry
+  holds the command and the real failing output.
+- `Proof`: the slice's proof record was written or re-recorded; what was
+  performed by whom, and what was not run.
 - `Decision: <title>`: a choice made between steps; link the ADR if one was
   written.
 - `Plan change`: steps added, split, dropped, and why.

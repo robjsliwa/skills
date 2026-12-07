@@ -42,6 +42,9 @@ Work from what is already in context, then fetch what is not.
   task.
 - **`docs/agents/profile.md`.** Where stories are published, and the `Run the
   app` command the Demos use.
+- **The feature map** (`docs/features/README.md`, the `feature-map` skill),
+  when the repo has one: the features that already exist, by the names users
+  give them.
 
 ## 1. Find the changes a person would see
 
@@ -96,6 +99,11 @@ For each story, per FORMAT.md: the Scenario (a person and a reason), the Demo,
 the Picture (one diagram of the change a person notices, glossary terms as
 labels, drawn and validated with `visualize`), Acceptance tied to R-ids, Out of
 scope, and Verification (the Demo as commands, plus the full test command).
+Fill the `**Features:**` line with the slugs of the features the story changes
+or creates. Use the feature map's names for ones that exist. A new feature
+gets a new slug and no file yet; the builder writes the file. Acceptance lines
+become the rows of the story's proof record, so each one must be something a
+person could observe and report.
 
 ## 5. Run the critic
 

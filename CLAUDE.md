@@ -1,9 +1,12 @@
 # CLAUDE.md
 
 This repo is a set of agent skills. The product is skill files, format files,
-small scripts, and docs. Current work: `docs/planning/verification/design.md`,
-build order in `docs/planning/verification/phases.md`, stories under
-`docs/planning/verification/stories/`.
+small scripts, and docs. Latest work: `docs/planning/verification/design.md`
+(read its "As built" section), build order in
+`docs/planning/verification/phases.md`. Stories are GitHub issues, never
+files in the repo (`docs/agents/profile.md`, Tracker); the phase 1 stories are
+#20 to #23, with their proof records under
+`docs/planning/verification/proof/`.
 
 ## Stack
 

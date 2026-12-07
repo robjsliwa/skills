@@ -1,0 +1,27 @@
+# Proof 01-01: Shopper applies a discount code
+
+**Story:** [01-01](../stories/01-01-shopper-applies-a-discount-code.md)
+**Commit:** 46d6fb7+dirty
+**Base:** 46d6fb7
+**Acceptance:** 3 lines, hash f0260684
+**Recorded:** 2026-12-07
+
+## Files
+
+| Path | Blob |
+|---|---|
+| cart.py | 2e4b190b75 |
+| tests/test_cart.py | d84ea652a2 |
+## Checks
+
+| # | Check performed | Expected | Observed | Artifact |
+|---|---|---|---|---|
+| A1 | `python3 cart.py total --code SAVE10` | `SAVE10 applied Total: 90.00` | `SAVE10 applied Total: 90.00` | [a1-save10.txt](01-01/a1-save10.txt) |
+| A2 | `python3 cart.py total --code NOPE` | `That code isn't valid Total: 100.00` | `That code isn't valid Total: 100.00` | [a2-nope.txt](01-01/a2-nope.txt) |
+| A3 | Apply SAVE10 to one mug on the hosted demo at shop.example.com | `Total: 90.00` | not run: the hosted demo at shop.example.com cannot be reached from here. Step: open shop.example.com, put one mug in the cart, apply the code SAVE10, expect "SAVE10 applied" and the total 90.00 | - |
+| F1 | order-total, How to see it: `python3 cart.py total --qty 2` | `Total: 200.00` | `Total: 200.00` | [f1-order-total.txt](01-01/f1-order-total.txt) |
+
+## Would not catch
+
+The hosted demo at shop.example.com (A3 is not run): a deploy that lags this code or carries other codes. Codes typed in another case (`save10`), an empty `--code ""`, and quantities other than 1 and 2.
+

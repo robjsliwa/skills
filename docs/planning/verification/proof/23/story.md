@@ -1,9 +1,7 @@
-# 01-04: Sam opens a PR whose Testing section shows what was seen
-
-**Status:** ready
 **Phase:** 1, proof skeleton
-**Blocked by:** 01-01 An agent finishing a story leaves proof the approver checks with one command
+**Blocked by:** #20
 **Serves:** R11, R14, R20, R30, R33
+**Features:** none (this repo ships skills and has no feature map of its own yet)
 
 ## Scenario
 
@@ -36,16 +34,16 @@ The PR stops paraphrasing the session and starts quoting the record.
 
 ## Acceptance
 
-- [ ] The PR's Testing section lists each row with expected and observed,
+- [x] The PR's Testing section lists each row with expected and observed,
   keeps `not run` rows, and says what the checks would not catch. (R14)
 - [ ] With no record, the Testing section says so rather than inventing
   rows. (R14)
-- [ ] The repo profile says what counts as evidence for UI, API, CLI, job,
+- [x] The repo profile says what counts as evidence for UI, API, CLI, job,
   and library changes, and a new repo gets defaults from one question. (R11,
   R20)
-- [ ] The README explains proof with a failing-then-fixed example and lists
+- [x] The README explains proof with a failing-then-fixed example and lists
   `prove` in the kernel reference. (R30)
-- [ ] Someone installing the plugin gets `prove`, and the changelog says so.
+- [x] Someone installing the plugin gets `prove`, and the changelog says so.
   (R33)
 
 ## Out of scope
@@ -55,9 +53,9 @@ The feature map parts of the README (phase 2), red proof and review (phase
 
 ## Tasks
 
-- [ ] T1: pr wiring
-- [ ] T2: Profile evidence rules
-- [ ] T3: README, changelog, manifest
+- [x] T1: pr wiring
+- [x] T2: Profile evidence rules
+- [x] T3: README, changelog, manifest
 
 ### T1: pr wiring
 
@@ -138,3 +136,7 @@ python3 -m unittest discover -s tests          # expect: OK
 python3 scripts/check-skills.py                # expect: exit 0
 grep -rn "—" skills/kernel/prove skills/kernel/pr README.md CHANGELOG.md   # expect: no output
 ```
+
+---
+Plan: `docs/planning/verification/phases.md` (phase 1, was story 01-04). Design: `docs/planning/verification/design.md`.
+

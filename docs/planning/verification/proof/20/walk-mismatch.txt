@@ -1,0 +1,6 @@
+| A1 | `python3 cart.py total --code SAVE10` | `SAVE10 applied Total: 90.00` | `SAVE10 applied Total: 100.00` | [a1-save10.txt](01-01/a1-save10.txt) |
+$ python3 docs/agents/checks/proof_check.py
+FAIL 01-01: A1 expected "SAVE10 applied Total: 90.00", observed "SAVE10 applied Total: 100.00"
+FAIL 01-01: A1 observed value not found in 01-01/a1-save10.txt
+checked 1 stories, 1 covered, 1 not run rows, 2 failures
+exit code: 1

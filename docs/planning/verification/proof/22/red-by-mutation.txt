@@ -1,0 +1,46 @@
+RED  [every record is open] Staleness.test_Check_MergedStoryWithEditedFile_NotStale
+      AssertionError: 1 != 0 : FAIL 01-01: stale since 9c41e07: web/cart.html changed (81debacd6f -> dc0828c6df)
+RED  [every record is open] SlicesAndOlderStories.test_Check_MergedSliceWithEditedFile_NotStale
+      AssertionError: 1 != 0 : FAIL 0001: stale since abc1234: total.go changed (823aafd071 -> 789ca715ec)
+RED  [checkbox is part of the line] Staleness.test_Check_TickingAcceptanceBoxes_DoesNotChangeTheHash
+      AssertionError: 1 != 0 : FAIL 01-01: acceptance changed since stamp (2 lines now, 2 stamped)
+RED  [every stamped file is stale] Staleness.test_Check_FreshStamp_Passes
+      AssertionError: 1 != 0 : FAIL 01-01: stale since 9c41e07: src/discount.py changed (58b144381a -> changed)
+RED  [slices are not found] SlicesAndOlderStories.test_Check_ShippingSliceWithoutRecord_Fails
+      AssertionError: 0 != 1 : checked 0 stories, 0 covered, 0 not run rows, 0 failures
+RED  [slices are not found] SlicesAndOlderStories.test_Check_ShippingSliceWithEditedFile_Stale
+      AssertionError: 0 != 1 : checked 0 stories, 0 covered, 0 not run rows, 0 failures
+RED  [slices are not found] SlicesAndOlderStories.test_Stamp_Slice_UsesFrontMatterBaseAndWritesProofKey
+      AssertionError: 2 != 0 : cannot run: no story or slice matches 'pairing/0001'. For a tracker story, save the issue body to a file and pass --acceptanc
+RED  [slice record path wrong] SlicesAndOlderStories.test_Check_ProvenSlice_Passes
+      AssertionError: 1 != 0 : FAIL 0001: no proof record (expected docs/pairing/0001.md)
+RED  [building slice needs a record] SlicesAndOlderStories.test_Check_BuildingSliceWithoutRecord_Passes
+      AssertionError: 1 != 0 : FAIL 0001: no proof record (expected docs/pairing/proof/0001.md)
+RED  [A-numbers not kept] SlicesAndOlderStories.test_AcceptanceLines_Slice_KeepsANumbers
+      AssertionError: Lists differ: [('A1', 'A1. Totals add up. Check: `make t`'), ('A2', 'A3. Halves round.')] != [('A1', 'Totals add up. Check: `make t`')
+RED  [heading must be exactly Acceptance] SlicesAndOlderStories.test_AcceptanceLines_V1AcceptanceCriteriaHeading_Parsed
+      AssertionError: Lists differ: [] != [('A1', 'It works.')]
+RED  [heading must be exactly Acceptance] SlicesAndOlderStories.test_Check_V1StoryWithoutTasks_CheckedLikeAnyOther
+      AssertionError: 'FAIL 01-01: no proof record' not found in 'FAIL 01-01: no acceptance lines\nchecked 1 stories, 1 covered, 0 not run rows, 1 failures\
+RED  [fences not skipped] SlicesAndOlderStories.test_AcceptanceLines_HeadingInsideAFence_Ignored
+      AssertionError: Lists differ: [('A1', 'not real')] != [('A1', 'Real.')]
+RED  [performed-by not recognised] TrackerAndPerformedBy.test_Check_PerformedByRow_PassesWithoutArtifact
+      AssertionError: 1 != 0 : FAIL 01-01: A2 has no artifact
+RED  [performed-by value not compared] TrackerAndPerformedBy.test_Check_PerformedByRowThatDisagrees_Fails
+      AssertionError: 0 != 1 : checked 1 stories, 1 covered, 0 not run rows, 0 failures
+RED  [escaped pipes split cells] TrackerAndPerformedBy.test_Check_EscapedPipeInCell_ParsedAsOneCell
+      AssertionError: 1 != 0 : FAIL 01-01: A1 expected "grep total`", observed "90.00"
+RED  [everything covered] BaselineAndSpeed.test_Check_StoryBeforeBaseline_Skipped
+      AssertionError: 1 != 0 : FAIL 01-01: no proof record (expected docs/planning/shop/proof/01-01.md)
+RED  [everything covered] BaselineAndSpeed.test_Check_ExemptStory_Skipped
+      AssertionError: 1 != 0 : FAIL 01-02: no proof record (expected docs/planning/shop/proof/01-02.md)
+RED  [everything covered] BaselineAndSpeed.test_Check_SliceBeforePairingBaseline_Skipped
+      AssertionError: 1 != 0 : FAIL 0001: no proof record (expected docs/pairing/proof/0001.md)
+RED  [nothing covered] BaselineAndSpeed.test_Check_StoryAtOrAfterBaseline_Covered
+      AssertionError: 0 != 1 : checked 2 stories, 0 covered, 0 not run rows, 0 failures
+RED  [nothing covered] BaselineAndSpeed.test_Check_SlugWithoutBaselineEntry_Covered
+      AssertionError: 0 != 1 : checked 1 stories, 0 covered, 0 not run rows, 0 failures
+RED  [one git call per record] BaselineAndSpeed.test_Check_200Stories_UnderTwoSeconds
+      AssertionError: 2.2303240299224854 not less than 2.0 : took 2.23s
+
+all mutations caught

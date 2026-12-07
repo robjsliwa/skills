@@ -1,0 +1,232 @@
+FEFFFEFFFFFFFFFFFFFFFFF
+======================================================================
+ERROR: test_AcceptanceLines_ContinuationLines_JoinedToItem (tests.test_proof_check.ParserAndCli.test_AcceptanceLines_ContinuationLines_JoinedToItem)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 63, in test_AcceptanceLines_ContinuationLines_JoinedToItem
+    self.assertEqual(pc.acceptance_lines(text)[0], ("A1", "A story finished with tdd has a record. (R9)"))
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_ParseProfile_SectionsAndComments_ReturnsValues (tests.test_proof_check.ParserAndCli.test_ParseProfile_SectionsAndComments_ReturnsValues)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 41, in test_ParseProfile_SectionsAndComments_ReturnsValues
+    self.assertEqual(prof["docs"]["planning"], "plans")
+                     ~~~~^^^^^^^^
+KeyError: 'docs'
+
+======================================================================
+FAIL: test_Check_NotAGitRepo_Exits2 (tests.test_proof_check.NotAGitRepo.test_Check_NotAGitRepo_Exits2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 72, in test_Check_NotAGitRepo_Exits2
+    self.assertEqual(code, 2, out)
+AssertionError: 0 != 2 : 
+
+======================================================================
+FAIL: test_AcceptanceLines_Story_NumbersInOrder (tests.test_proof_check.ParserAndCli.test_AcceptanceLines_Story_NumbersInOrder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 59, in test_AcceptanceLines_Story_NumbersInOrder
+    self.assertEqual(pc.acceptance_lines(text), [("A1", "First. (R1)"), ("A2", "Second.")])
+AssertionError: Lists differ: [] != [('A1', 'First. (R1)'), ('A2', 'Second.')]
+
+Second list contains 2 additional elements.
+First extra element 0:
+('A1', 'First. (R1)')
+
+- []
++ [('A1', 'First. (R1)'), ('A2', 'Second.')]
+
+======================================================================
+FAIL: test_Check_NoProfile_PrintsNoticeAndExits0 (tests.test_proof_check.ParserAndCli.test_Check_NoProfile_PrintsNoticeAndExits0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 55, in test_Check_NoProfile_PrintsNoticeAndExits0
+    self.assertIn("proof not adopted", out)
+AssertionError: 'proof not adopted' not found in ''
+
+======================================================================
+FAIL: test_Check_NoSince_PrintsNoticeAndExits0 (tests.test_proof_check.ParserAndCli.test_Check_NoSince_PrintsNoticeAndExits0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 49, in test_Check_NoSince_PrintsNoticeAndExits0
+    self.assertIn("proof not adopted", out)
+AssertionError: 'proof not adopted' not found in ''
+
+======================================================================
+FAIL: test_Check_AcceptanceLineWithoutRow_Fails (tests.test_proof_check.RowChecks.test_Check_AcceptanceLineWithoutRow_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 95, in test_Check_AcceptanceLineWithoutRow_Fails
+    self.assertFails(self.repo.proof_check(), "FAIL 01-01: A2 has no row")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_ArtifactMissing_Fails (tests.test_proof_check.RowChecks.test_Check_ArtifactMissing_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 104, in test_Check_ArtifactMissing_Fails
+    self.assertFails(self.repo.proof_check(), "FAIL 01-01: A2 artifact missing: 01-01/a2.txt")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_ArtifactOutsideProofFolder_Fails (tests.test_proof_check.RowChecks.test_Check_ArtifactOutsideProofFolder_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 116, in test_Check_ArtifactOutsideProofFolder_Fails
+    self.assertFails(self.repo.proof_check(), "FAIL 01-01: A2 artifact escapes proof folder")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_DoneStoryWithoutRecord_FailsNamingStory (tests.test_proof_check.RowChecks.test_Check_DoneStoryWithoutRecord_FailsNamingStory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 80, in test_Check_DoneStoryWithoutRecord_FailsNamingStory
+    self.assertFails(self.repo.proof_check(),
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_ExtraRowBeyondAcceptance_HeldToTheSameRules (tests.test_proof_check.RowChecks.test_Check_ExtraRowBeyondAcceptance_HeldToTheSameRules)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 148, in test_Check_ExtraRowBeyondAcceptance_HeldToTheSameRules
+    self.assertFails(self.repo.proof_check(), 'FAIL 01-01: F1 expected "190.00", observed "180.00"')
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_NotRunRow_PassesAndIsCounted (tests.test_proof_check.RowChecks.test_Check_NotRunRow_PassesAndIsCounted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 137, in test_Check_NotRunRow_PassesAndIsCounted
+    self.assertPasses(self.repo.proof_check(), "1 not run rows, 0 failures")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '1 not run rows, 0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_NotRunWithoutReason_Fails (tests.test_proof_check.RowChecks.test_Check_NotRunWithoutReason_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 142, in test_Check_NotRunWithoutReason_Fails
+    self.assertFails(self.repo.proof_check(), "FAIL 01-01: A2 not run needs a reason")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_ObservedDiffersFromExpected_Fails (tests.test_proof_check.RowChecks.test_Check_ObservedDiffersFromExpected_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 126, in test_Check_ObservedDiffersFromExpected_Fails
+    self.assertFails(self.repo.proof_check(), 'FAIL 01-01: A1 expected "90.00", observed "100.00"')
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_ObservedNotInArtifact_Fails (tests.test_proof_check.RowChecks.test_Check_ObservedNotInArtifact_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 120, in test_Check_ObservedNotInArtifact_Fails
+    self.assertFails(self.repo.proof_check(),
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_ProvenStory_Exits0 (tests.test_proof_check.RowChecks.test_Check_ProvenStory_Exits0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 152, in test_Check_ProvenStory_Exits0
+    self.assertPasses(self.repo.proof_check(), "checked 1 stories, 1 covered, 0 not run rows, 0 failures")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: 'checked 1 stories, 1 covered, 0 not run rows, 0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_ReadyStoryWithoutRecord_Passes (tests.test_proof_check.RowChecks.test_Check_ReadyStoryWithoutRecord_Passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 86, in test_Check_ReadyStoryWithoutRecord_Passes
+    self.assertPasses(self.repo.proof_check())
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_RowWithoutObserved_Fails (tests.test_proof_check.RowChecks.test_Check_RowWithoutObserved_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 100, in test_Check_RowWithoutObserved_Fails
+    self.assertFails(self.repo.proof_check(), "FAIL 01-01: A2 has no observed value")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_SameIdInTwoSlugs_FailNamesTheSlug (tests.test_proof_check.RowChecks.test_Check_SameIdInTwoSlugs_FailNamesTheSlug)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 162, in test_Check_SameIdInTwoSlugs_FailNamesTheSlug
+    self.assertFails(self.repo.proof_check(), "FAIL billing/01-01: no proof record")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_StoryWithoutAcceptance_FailsNamingStory (tests.test_proof_check.RowChecks.test_Check_StoryWithoutAcceptance_FailsNamingStory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 91, in test_Check_StoryWithoutAcceptance_FailsNamingStory
+    self.assertFails(self.repo.proof_check(), "FAIL 01-01: no acceptance lines")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_SubcommandCheck_SameAsDefault (tests.test_proof_check.RowChecks.test_Check_SubcommandCheck_SameAsDefault)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 156, in test_Check_SubcommandCheck_SameAsDefault
+    self.assertPasses(self.repo.proof_check("check"))
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_ValueRowWithoutArtifactLink_Fails (tests.test_proof_check.RowChecks.test_Check_ValueRowWithoutArtifactLink_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 109, in test_Check_ValueRowWithoutArtifactLink_Fails
+    self.assertFails(self.repo.proof_check(), "FAIL 01-01: A2 has no artifact")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_WhitespaceAndBackticks_IgnoredWhenComparing (tests.test_proof_check.RowChecks.test_Check_WhitespaceAndBackticks_IgnoredWhenComparing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 131, in test_Check_WhitespaceAndBackticks_IgnoredWhenComparing
+    self.assertPasses(self.repo.proof_check())
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '0 failures' not found in ''
+
+----------------------------------------------------------------------
+Ran 23 tests in 1.108s
+
+FAILED (failures=21, errors=2)

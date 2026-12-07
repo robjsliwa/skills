@@ -16,6 +16,8 @@
         "./skills/kernel/visualize",
         "./skills/kernel/story",
         "./skills/kernel/tdd",
+        "./skills/kernel/feature-map",
+        "./skills/kernel/prove",
         "./skills/kernel/diagnose",
         "./skills/kernel/review-change",
         "./skills/kernel/pr",

@@ -1,0 +1,662 @@
+#!/usr/bin/env python3
+"""Check proof records against the stories they prove, and stamp them.
+
+Usage:
+  proof_check.py [check] [--root DIR] [--default-branch REF]
+  proof_check.py stamp STORY [--root DIR] [--base SHA] [--acceptance-from FILE]
+                             [--default-branch REF]
+
+check (the default) reads docs/agents/profile.md under --root, finds every
+story and pairing slice, and for each one covered by the profile's
+`Proof / Since` baseline rules on its proof record:
+
+  - a story that is done (a slice that is shipping or later) has a record;
+  - the story has acceptance lines, and each has a row;
+  - a row's Observed is a value, `not run: <reason>`, or
+    `performed by <name>: <value>`;
+  - a value appears in its saved artifact file and equals Expected;
+  - the acceptance lines are the ones the record was stamped against;
+  - while the story is open, every stamped file still has the stamped content.
+
+stamp writes the record's header for STORY (a path, or <slug>/<id>): the
+commit, the base, the acceptance hash, and every file changed since the base
+with its git blob hash. The agent never types those.
+
+Output: one `FAIL <id>: <reason>` line per problem, then a summary line.
+Exit codes: 0 pass, 1 a check failed, 2 cannot run (not a git work tree, bad
+arguments). Python 3 standard library only; shells out to git.
+"""
+
+import argparse
+import datetime
+import hashlib
+import os
+import re
+import subprocess
+import sys
+
+NOT_ADOPTED = "proof not adopted: run /repo-setup to switch it on"
+ITEM_RE = re.compile(r"^\s*[-*]\s+\[[ xX]\]\s+(.*)$")
+FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+
+
+class CannotRun(Exception):
+    """Exit code 2: the script cannot do its job here."""
+
+
+# ---------------------------------------------------------------- shared helpers
+# The block between the two "shared helpers" markers is the same, byte for
+# byte, in the prove skill's proof_check.py and the feature-map skill's
+# feature_map_check.py. Skills install one at a time, so neither script can
+# import the other. tests/test_parity.py keeps the two copies identical.
+
+STORY_FILE_RE = re.compile(r"^(\d\d-\d\d)-.*\.md$")
+SLICE_FILE_RE = re.compile(r"^(\d{4})-.*\.md$")
+HEADER_RE = re.compile(r"^\*\*([A-Za-z][A-Za-z ]*):\*\*\s*(.*)$")
+STORY_NEEDS_RECORD = {"done"}
+STORY_OPEN = {"in-progress", "in-lesson"}
+SLICE_NEEDS_RECORD = {"shipping", "in-review", "merging", "merged"}
+SLICE_CLOSED = {"merged", "dropped"}
+
+
+def parse_profile(text):
+    """Loose reader for docs/agents/profile.md: {section: {key: value}}, lowercased."""
+    out, section = {}, None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            section = out.setdefault(line[3:].strip().lower(), {})
+            continue
+        m = re.match(r"^([A-Za-z][A-Za-z0-9 /-]*):\s*(.*)$", line)
+        if section is None or not m:
+            continue
+        value = re.sub(r"(^|\s)#.*$", "", m.group(2)).strip()
+        section[m.group(1).strip().lower()] = value
+    return out
+
+
+def read_text(path):
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        return fh.read()
+
+
+def load_profile(root):
+    path = os.path.join(root, "docs", "agents", "profile.md")
+    return parse_profile(read_text(path)) if os.path.isfile(path) else {}
+
+
+def doc_root(profile, key, default):
+    return (profile.get("docs", {}).get(key) or default).strip("/")
+
+
+def id_key(sid):
+    """`02-04` -> (2, 4); `0007` -> (7,); anything else -> None."""
+    parts = re.findall(r"\d+", sid)
+    return tuple(int(p) for p in parts) if parts and re.fullmatch(r"[\d-]+", sid) else None
+
+
+def parse_baseline(profile):
+    """Return (since, exempt). since is None (not adopted), "all", or {slug: id}."""
+    proof = profile.get("proof", {})
+    raw = proof.get("since", "").strip()
+    exempt = {e.strip() for e in proof.get("exempt", "").split(",") if e.strip()}
+    if not raw:
+        return None, exempt
+    if raw.lower() == "all":
+        return "all", exempt
+    since = {}
+    for entry in raw.split(","):
+        slug, _, sid = entry.strip().rpartition("/")
+        if slug and sid:
+            since[slug] = sid
+    return since, exempt
+
+
+def is_covered(since, exempt, slug, sid):
+    if f"{slug}/{sid}" in exempt:
+        return False
+    if since == "all" or slug not in since:
+        return True
+    mine, base = id_key(sid), id_key(since[slug])
+    return mine is None or base is None or mine >= base
+
+
+def header_fields(text):
+    """`**Key:** value` lines before the first `## ` heading, keys lowercased."""
+    out = {}
+    for line in text.splitlines():
+        if line.startswith("## "):
+            break
+        m = HEADER_RE.match(line)
+        if m:
+            out[m.group(1).strip().lower()] = m.group(2).strip()
+    return out
+
+
+def front_matter(text):
+    """Top-level `key: value` pairs of a leading `---` block, comments dropped."""
+    lines = text.splitlines()
+    out = {}
+    if not lines or lines[0].strip() != "---":
+        return out
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        m = re.match(r"^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$", line)
+        if m:
+            out[m.group(1).lower()] = re.sub(r"(^|\s)#.*$", "", m.group(2)).strip()
+    return out
+
+
+class Story:
+    """One story file or pairing slice, read once."""
+
+    def __init__(self, root, rel, slug, sid, kind, text):
+        self.rel, self.slug, self.sid, self.kind, self.text = rel, slug, sid, kind, text
+        fields = front_matter(text) if kind == "slice" else header_fields(text)
+        self.status = fields.get("status", "").split()[0].lower() if fields.get("status") else ""
+        self.base = fields.get("base", "")
+        self.proof_link = fields.get("proof", "")
+        self.features = fields.get("features")
+        self.ref = f"{slug}/{sid}"
+
+    @property
+    def needs_record(self):
+        return self.status in (SLICE_NEEDS_RECORD if self.kind == "slice" else STORY_NEEDS_RECORD)
+
+    @property
+    def open_by_status(self):
+        if self.kind == "slice":
+            return bool(self.status) and self.status not in SLICE_CLOSED
+        return self.status in STORY_OPEN
+
+
+def find_stories(root, profile):
+    """Every story under <planning>/*/stories and slice under <pairing>/slices."""
+    planning = doc_root(profile, "planning", "docs/planning")
+    pairing = doc_root(profile, "pairing", "docs/pairing")
+    found = []
+    plan_dir = os.path.join(root, planning)
+    for slug in sorted(os.listdir(plan_dir)) if os.path.isdir(plan_dir) else []:
+        stories = os.path.join(plan_dir, slug, "stories")
+        for name in sorted(os.listdir(stories)) if os.path.isdir(stories) else []:
+            m = STORY_FILE_RE.match(name)
+            if m:
+                rel = f"{planning}/{slug}/stories/{name}"
+                found.append(Story(root, rel, slug, m.group(1), "story", read_text(os.path.join(root, rel))))
+    slices = os.path.join(root, pairing, "slices")
+    for name in sorted(os.listdir(slices)) if os.path.isdir(slices) else []:
+        m = SLICE_FILE_RE.match(name)
+        if m and not name.endswith(".pr.md"):
+            rel = f"{pairing}/slices/{name}"
+            found.append(Story(root, rel, "pairing", m.group(1), "slice", read_text(os.path.join(root, rel))))
+    return found
+
+# ------------------------------------------------------------ end shared helpers
+
+
+def norm(text):
+    """Strip, drop one pair of surrounding backticks, collapse whitespace."""
+    s = text.strip()
+    if len(s) >= 2 and s[0] == "`" and s[-1] == "`":
+        s = s[1:-1]
+    return re.sub(r"\s+", " ", s.strip())
+
+
+def squash(text):
+    return re.sub(r"\s+", " ", text.strip())
+
+
+def acceptance_lines(text):
+    """[(id, text)] from the first `## Acceptance...` section.
+
+    Items are `- [ ]` or `- [x]`; indented lines continue the item. An item
+    that starts `A3.` keeps its number (a slice); the rest count A1.. in order.
+    """
+    items, current, inside, fence = [], None, False, None
+    for line in text.splitlines():
+        f = FENCE_RE.match(line)
+        if f:
+            fence = None if fence and f.group(1)[0] == fence else (fence or f.group(1)[0])
+            continue
+        if fence:
+            continue
+        if line.startswith("## "):
+            if inside:
+                break
+            inside = line[3:].strip().lower().startswith("acceptance")
+            continue
+        if not inside:
+            continue
+        m = ITEM_RE.match(line)
+        if m:
+            current = [m.group(1).strip()]
+            items.append(current)
+        elif current is not None and line.strip() and line[:1] in " \t":
+            current.append(line.strip())
+        elif line.strip():
+            current = None
+    out = []
+    for n, parts in enumerate(items, start=1):
+        body = " ".join(parts)
+        m = re.match(r"^(A\d+)\.\s+(.*)$", body)
+        out.append((m.group(1), m.group(2)) if m else (f"A{n}", body))
+    return out
+
+
+def acceptance_hash(lines):
+    joined = "\n".join(squash(t) for _, t in lines)
+    return hashlib.sha1(joined.encode("utf-8")).hexdigest()[:8]
+
+
+def split_row(line):
+    """Cells of one markdown table row; `\\|` stays inside its cell."""
+    body = line.strip()
+    if body.startswith("|"):
+        body = body[1:]
+    if body.endswith("|") and not body.endswith("\\|"):
+        body = body[:-1]
+    return [c.replace("\\|", "|").strip() for c in re.split(r"(?<!\\)\|", body)]
+
+
+def section_lines(text, heading):
+    """Lines under `## <heading>` up to the next `## `."""
+    out, inside = [], False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            if inside:
+                break
+            inside = line[3:].strip().lower() == heading.lower()
+            continue
+        if inside:
+            out.append(line)
+    return out
+
+
+def table_rows(lines):
+    rows = []
+    for line in lines:
+        if not line.strip().startswith("|"):
+            continue
+        cells = split_row(line)
+        if all(re.fullmatch(r":?-{3,}:?", c) for c in cells if c) and any(cells):
+            continue
+        rows.append(cells)
+    return rows[1:] if rows else []   # drop the header row
+
+
+class Record:
+    """A proof record: header fields, stamped files, check rows."""
+
+    def __init__(self, root, rel):
+        self.rel = rel
+        self.text = read_text(os.path.join(root, rel))
+        self.fields = header_fields(self.text)
+        self.files = [(c[0], c[1]) for c in table_rows(section_lines(self.text, "Files")) if len(c) >= 2]
+        self.rows = [c + [""] * (5 - len(c)) for c in table_rows(section_lines(self.text, "Checks"))]
+        self.folder = rel[:-3]              # proof/01-02.md keeps its outputs in proof/01-02/
+
+    @property
+    def commit(self):
+        return self.fields.get("commit", "")
+
+    @property
+    def stamped_acceptance(self):
+        m = re.match(r"(\d+) lines?, hash ([0-9a-f]+)", self.fields.get("acceptance", ""))
+        return (int(m.group(1)), m.group(2)) if m else None
+
+
+def check_rows(root, record, accepted):
+    """Problems with a record's rows, and the number of `not run` rows."""
+    problems, not_run = [], 0
+    by_id = {}
+    for row in record.rows:
+        if row[0]:
+            by_id.setdefault(row[0], row)
+    for num, _ in accepted:
+        if num not in by_id:
+            problems.append(f"{num} has no row")
+    folder_abs = os.path.realpath(os.path.join(root, record.folder))
+    for num, row in by_id.items():
+        expected, observed, artifact = row[2], row[3], row[4]
+        if not observed:
+            problems.append(f"{num} has no observed value")
+            continue
+        if re.match(r"not run\b", observed, re.I):
+            if not observed.partition(":")[2].strip():
+                problems.append(f"{num} not run needs a reason")
+            else:
+                not_run += 1
+            continue
+        performed = re.match(r"performed by\s+[^:]+:\s*(.*)$", observed, re.I | re.S)
+        value = performed.group(1) if performed else observed
+        if norm(value) != norm(expected):
+            problems.append(f'{num} expected "{norm(expected)}", observed "{norm(value)}"')
+        if performed:
+            continue
+        link = LINK_RE.search(artifact)
+        if not link:
+            problems.append(f"{num} has no artifact")
+            continue
+        target = os.path.realpath(os.path.join(root, os.path.dirname(record.rel), link.group(1)))
+        shown = os.path.relpath(target, os.path.dirname(folder_abs))
+        if os.path.commonpath([target, folder_abs]) != folder_abs:
+            problems.append(f"{num} artifact escapes proof folder")
+        elif not os.path.isfile(target):
+            problems.append(f"{num} artifact missing: {shown}")
+        elif norm(value) not in squash(read_text(target)):
+            problems.append(f"{num} observed value not found in {shown}")
+    return problems, not_run
+
+
+def record_path(root, profile, story):
+    """Where a story's record is: its Proof link, else the default beside it."""
+    if story.proof_link:
+        link = LINK_RE.search(story.proof_link)
+        target = link.group(1) if link else story.proof_link
+        full = os.path.normpath(os.path.join(root, os.path.dirname(story.rel), target))
+        return os.path.relpath(full, root)
+    if story.kind == "slice":
+        return f"{doc_root(profile, 'pairing', 'docs/pairing')}/proof/{story.sid}.md"
+    return f"{doc_root(profile, 'planning', 'docs/planning')}/{story.slug}/proof/{story.sid}.md"
+
+
+def git(root, *args, check=True):
+    r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+    if check and r.returncode != 0:
+        raise CannotRun(f"git {' '.join(args)} failed: {r.stderr.strip()}")
+    return r.stdout if r.returncode == 0 else None
+
+
+def require_work_tree(root):
+    if not os.path.isdir(root):
+        raise CannotRun(f"not a directory: {root}")
+    r = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root,
+                       capture_output=True, text=True)
+    if r.returncode != 0 or r.stdout.strip() != "true":
+        raise CannotRun(f"not a git work tree: {root}")
+
+
+def default_ref(root, explicit=None):
+    """The ref open stories are compared with: the flag, origin's HEAD, main, master."""
+    if explicit:
+        return explicit
+    head = git(root, "symbolic-ref", "--short", "refs/remotes/origin/HEAD", check=False)
+    if head:
+        return head.strip()
+    for name in ("main", "master"):
+        if git(root, "rev-parse", "--verify", "--quiet", f"{name}^{{commit}}", check=False):
+            return name
+    return None
+
+
+def merge_base(root, ref):
+    if not ref:
+        return None
+    out = git(root, "merge-base", "HEAD", ref, check=False)
+    return out.strip() if out else None
+
+
+def lines_of(out):
+    return [l for l in (out or "").splitlines() if l.strip()]
+
+
+def changed_since(root, base):
+    """Paths that differ from `base` in the working tree, plus untracked files."""
+    changed = lines_of(git(root, "diff", "--name-only", base, check=False)) if base else []
+    untracked = lines_of(git(root, "ls-files", "--others", "--exclude-standard", check=False))
+    return sorted(set(changed) | set(untracked))
+
+
+def blob_hashes(root, paths):
+    """{path: 10-char git blob hash, or "-" when the file is gone}, one git call."""
+    present = [p for p in paths if os.path.isfile(os.path.join(root, p))]
+    hashes = {}
+    if present:
+        r = subprocess.run(["git", "hash-object", "--stdin-paths"], cwd=root, text=True,
+                           input="\n".join(present) + "\n", capture_output=True)
+        if r.returncode != 0:
+            raise CannotRun(f"git hash-object failed: {r.stderr.strip()}")
+        hashes = dict(zip(present, (h[:10] for h in r.stdout.split())))
+    return {p: hashes.get(p, "-") for p in paths}
+
+
+def stale_files(record, current):
+    """Stamped files whose content is no longer what was stamped."""
+    out = []
+    for path, blob in record.files:
+        now = current.get(path, "-")
+        if not (now.startswith(blob) or blob.startswith(now)) or (blob == "-") != (now == "-"):
+            out.append(f"stale since {record.commit}: {path} changed ({blob} -> {now})")
+    return out
+
+
+class TrackerStory:
+    """A story kept in a tracker: its record stands alone, and the issue body
+    saved beside it (proof/<id>/story.md) supplies the acceptance lines."""
+
+    kind, status, base, needs_record, open_by_status = "tracker", "", "", True, False
+
+    def __init__(self, root, planning, slug, sid):
+        self.slug, self.sid, self.ref = slug, sid, f"{slug}/{sid}"
+        self.record = f"{planning}/{slug}/proof/{sid}.md"
+        self.rel = f"{planning}/{slug}/proof/{sid}/story.md"
+        saved = os.path.join(root, self.rel)
+        self.text = read_text(saved) if os.path.isfile(saved) else None
+        self.proof_link = f"../{sid}.md"
+
+
+def find_tracker_records(root, profile, claimed):
+    """Proof records under <planning>/*/proof/ that no story file claims."""
+    planning = doc_root(profile, "planning", "docs/planning")
+    plan_dir = os.path.join(root, planning)
+    found = []
+    for slug in sorted(os.listdir(plan_dir)) if os.path.isdir(plan_dir) else []:
+        proof = os.path.join(plan_dir, slug, "proof")
+        for name in sorted(os.listdir(proof)) if os.path.isdir(proof) else []:
+            if name.endswith(".md") and f"{planning}/{slug}/proof/{name}" not in claimed:
+                found.append(TrackerStory(root, planning, slug, name[:-3]))
+    return found
+
+
+def run_check(root, opts):
+    require_work_tree(root)
+    profile = load_profile(root)
+    since, exempt = parse_baseline(profile)
+    if since is None:
+        print(NOT_ADOPTED)
+        return 0
+    stories = find_stories(root, profile)
+    claimed = {record_path(root, profile, s) for s in stories}
+    trackers = find_tracker_records(root, profile, claimed)
+    stories += trackers
+    counts = {}
+    for s in stories:
+        counts[s.sid] = counts.get(s.sid, 0) + 1
+    in_flight = set(changed_since(root, merge_base(root, default_ref(root, opts.default_branch))))
+    failures, covered, not_run_total, open_records = [], 0, 0, []
+
+    for story in stories:
+        if not is_covered(since, exempt, story.slug, story.sid):
+            continue
+        covered += 1
+        name = story.sid if counts[story.sid] == 1 else story.ref
+        rel = record_path(root, profile, story)
+        has_record = os.path.isfile(os.path.join(root, rel))
+        if not (has_record or story.needs_record):
+            continue
+        if story.text is None:
+            failures.append(f"FAIL {name}: no saved story (expected {story.rel})")
+            continue
+        accepted = acceptance_lines(story.text)
+        if not accepted:
+            failures.append(f"FAIL {name}: no acceptance lines")
+            continue
+        if not has_record:
+            failures.append(f"FAIL {name}: no proof record (expected {rel})")
+            continue
+        record = Record(root, rel)
+        problems, not_run = check_rows(root, record, accepted)
+        not_run_total += not_run
+        stamped = record.stamped_acceptance
+        if not record.commit or not stamped:
+            problems.append("record not stamped (run: proof_check.py stamp " + story.ref + ")")
+        elif stamped != (len(accepted), acceptance_hash(accepted)):
+            problems.append(f"acceptance changed since stamp ({len(accepted)} lines now, {stamped[0]} stamped)")
+        failures.extend(f"FAIL {name}: {p}" for p in problems)
+        if story.open_by_status or rel in in_flight:
+            open_records.append((name, record))
+
+    current = blob_hashes(root, sorted({p for _, r in open_records for p, _ in r.files}))
+    for name, record in open_records:
+        failures.extend(f"FAIL {name}: {p}" for p in stale_files(record, current))
+
+    for line in failures:
+        print(line)
+    tracker_part = f"{len(trackers)} tracker records, " if trackers else ""
+    print(f"checked {len(stories)} stories, {covered} covered, {tracker_part}"
+          f"{not_run_total} not run rows, {len(failures)} failures")
+    return 1 if failures else 0
+
+
+# ------------------------------------------------------------------------- stamp
+
+def find_story(root, profile, target):
+    """The story a stamp target names: a path, or <slug>/<id>."""
+    stories = find_stories(root, profile)
+    for candidate in (target, os.path.join(os.getcwd(), target), os.path.join(root, target)):
+        if os.path.isfile(candidate):
+            rel = os.path.relpath(os.path.realpath(candidate), root)
+            for s in stories:
+                if s.rel == rel:
+                    return s
+    for s in stories:
+        if s.ref == target:
+            return s
+    slug, _, sid = target.rpartition("/")
+    if slug and sid and "/" not in slug and not target.endswith(".md"):
+        return TrackerStory(root, doc_root(profile, "planning", "docs/planning"), slug, sid)
+    return None
+
+
+def story_title(story):
+    if story.kind == "tracker":
+        first = next((l.strip() for l in story.text.splitlines() if l.strip()), "")
+        return first.lstrip("# ")[:80]
+    for line in story.text.splitlines():
+        if line.startswith("# "):
+            return re.sub(rf"^{re.escape(story.sid)}[:\s]+", "", line[2:].strip())
+    return ""
+
+
+def add_proof_link(root, story, link):
+    """Give the story its `**Proof:**` line (a slice: its `proof:` key), once."""
+    if story.proof_link or story.kind == "tracker":
+        return
+    lines = story.text.splitlines(keepends=True)
+    if story.kind == "slice":
+        ends = [i for i, l in enumerate(lines) if l.strip() == "---"]
+        if len(ends) < 2:
+            return
+        lines.insert(ends[1], f"proof: {link}\n")
+    else:
+        last = None
+        for i, l in enumerate(lines):
+            if l.startswith("## "):
+                break
+            if HEADER_RE.match(l):
+                last = i
+        if last is None:
+            return
+        lines.insert(last + 1, f"**Proof:** {link}\n")
+    with open(os.path.join(root, story.rel), "w", encoding="utf-8") as fh:
+        fh.write("".join(lines))
+
+
+def run_stamp(root, opts):
+    require_work_tree(root)
+    profile = load_profile(root)
+    story = find_story(root, profile, opts.story)
+    if story is None:
+        raise CannotRun(f"no story or slice matches {opts.story!r} (give a path, or <slug>/<id>)")
+    if opts.acceptance_from:
+        if story.kind != "tracker":
+            raise CannotRun("--acceptance-from is for tracker stories; this one has a story file")
+        if not os.path.isfile(opts.acceptance_from):
+            raise CannotRun(f"no such file: {opts.acceptance_from}")
+        story.text = read_text(opts.acceptance_from)
+        saved = os.path.join(root, story.rel)
+        os.makedirs(os.path.dirname(saved), exist_ok=True)
+        with open(saved, "w", encoding="utf-8") as fh:
+            fh.write(story.text)
+    if story.text is None:
+        raise CannotRun(f"no story or slice matches {opts.story!r}. For a tracker story, save the "
+                        "issue body to a file and pass --acceptance-from FILE")
+    rel = story.record if story.kind == "tracker" else record_path(root, profile, story)
+    accepted = acceptance_lines(story.text)
+    base = opts.base or story.base or merge_base(root, default_ref(root, opts.default_branch))
+    if not base:
+        raise CannotRun("no base: pass --base or add **Base:** to the story")
+    if not git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}", check=False):
+        raise CannotRun(f"base {base} is not a commit in this repo")
+
+    docs = [doc_root(profile, "planning", "docs/planning"), doc_root(profile, "pairing", "docs/pairing"),
+            doc_root(profile, "features", "docs/features")]
+    files = [f for f in changed_since(root, base) if not any(f == d or f.startswith(d + "/") for d in docs)]
+    blobs = blob_hashes(root, files)
+    commit = (git(root, "rev-parse", "--short", "HEAD", check=False) or "none").strip()
+    if files and (git(root, "status", "--porcelain", "--", *files, check=False) or "").strip():
+        commit += "+dirty"
+
+    link_to_story = os.path.relpath(os.path.join(root, story.rel), os.path.dirname(os.path.join(root, rel)))
+    head = [
+        f"# Proof {story.sid}: {story_title(story)}".rstrip(": "), "",
+        f"**Story:** [{story.sid}]({link_to_story})",
+        f"**Commit:** {commit}",
+        f"**Base:** {base}",
+        f"**Acceptance:** {len(accepted)} lines, hash {acceptance_hash(accepted)}",
+        f"**Recorded:** {datetime.date.today().isoformat()}", "",
+        "## Files", "", "| Path | Blob |", "|---|---|",
+    ]
+    head += [f"| {f} | {blobs[f]} |" for f in files] + [""]
+
+    full = os.path.join(root, rel)
+    rest = ""
+    if os.path.isfile(full):
+        old = read_text(full)
+        at = re.search(r"^## Checks\s*$", old, re.M)
+        rest = old[at.start():] if at else ""
+    if not rest:
+        rows = ["## Checks", "", "| # | Check performed | Expected | Observed | Artifact |", "|---|---|---|---|---|"]
+        rows += [f"| {num} |  |  |  |  |" for num, _ in accepted]
+        rows += ["", "## Would not catch", "", ""]
+        rest = "\n".join(rows)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(head) + "\n" + rest)
+    add_proof_link(root, story, os.path.relpath(full, os.path.dirname(os.path.join(root, story.rel))))
+    print(f"stamped {rel}: {len(files)} files, {len(accepted)} acceptance lines, commit {commit}, base {base}")
+    return 0
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    command = argv.pop(0) if argv and argv[0] in ("check", "stamp") else "check"
+    ap = argparse.ArgumentParser(prog=f"proof_check.py {command}", description=__doc__.split("\n\n")[0])
+    if command == "stamp":
+        ap.add_argument("story", help="a story or slice path, or <slug>/<id>")
+        ap.add_argument("--base", metavar="SHA", help="the commit the story started from")
+        ap.add_argument("--acceptance-from", metavar="FILE", help="a saved tracker issue body")
+    ap.add_argument("--root", default=".", help="the repo (default: current directory)")
+    ap.add_argument("--default-branch", metavar="REF", help="what open stories are compared with")
+    opts = ap.parse_args(argv)
+    try:
+        run = run_stamp if command == "stamp" else run_check
+        return run(os.path.realpath(opts.root), opts)
+    except CannotRun as e:
+        print(f"cannot run: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

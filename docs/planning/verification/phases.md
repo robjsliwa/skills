@@ -1,6 +1,6 @@
 # Verification (feature map and proof): Phased Implementation Design
 
-**Status:** Phase 1 plan, agreed
+**Status:** all four phases built on 2026-12-07; phase 1 from its stories (GitHub issues #20 to #23), phases 2 to 4 straight from the design (no stories were written for them)
 **Date:** 2026-12-07
 **Scope:** The build order for [design.md](design.md). The architecture is
 fixed input. This document decides only the order the pieces are built in.
@@ -91,7 +91,7 @@ coupled to everything else and has no dependents.
 
 ## Phase 1: Proof skeleton
 
-**Status:** planned
+**Status:** done
 
 Delivers: a story built with `tdd` ends with a sidecar proof record whose
 rows match its acceptance lines. `proof_check.py` passes it, fails it when a
@@ -122,7 +122,7 @@ Checkpoint: A1 (proof half), A2, A3, A8, A9 for `proof_check.py`.
 
 ## Phase 2: Feature map
 
-**Status:** planned
+**Status:** done
 
 Delivers: a vague request ("the discount box is broken") is matched to a
 feature file before code is touched. Stories name their features, builders
@@ -154,7 +154,7 @@ Checkpoint: A1 complete (both scripts exit 0), A9 for `feature_map_check.py`.
 
 ## Phase 3: Reviewer and red proof
 
-**Status:** planned
+**Status:** done
 
 Delivers: `review-change` re-performs the claimed checks and reports where
 it sees something else. It flags a user-visible change with no map diff. A
@@ -177,7 +177,7 @@ Checkpoint: A5, A6.
 
 ## Phase 4: Adoption and host glue
 
-**Status:** planned
+**Status:** done
 
 Delivers: a repo with phase 1 done and a phase 2 story in progress re-runs
 `/repo-setup` and comes out with a baseline, a backfilled unverified map,
