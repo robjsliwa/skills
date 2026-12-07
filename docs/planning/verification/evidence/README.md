@@ -14,7 +14,9 @@ criteria those phases carry. They are not checked by `proof_check.py`.
 | Review rounds 1 to 3 | Tests for the review findings, seen failing before the fixes | `review-round-1-tests-red-first-run.txt`, `review-round-2-tests-red-first-run.txt`, `review-round-3-tests-red-first-run.txt` |
 
 `after-review-tests-red.txt` holds the failing runs for three gaps found after
-round 3 (a dangling symlink, renamed files, an ambiguous short sha).
+round 3 (a dangling symlink, renamed files, an ambiguous short sha), and
+`set-base-tests-red.txt` those for how `stamp` treats a story's or slice's
+base.
 
 A5 was run before the Quick-depth map check was added; its report explains
 why the finding only fired at Standard depth, which is what prompted that

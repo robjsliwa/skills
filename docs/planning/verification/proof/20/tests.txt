@@ -61,9 +61,13 @@ test_Stamp_ProofLinkOutsideTheRepo_RefusesToWrite (test_proof_check.ReviewFindin
 test_Check_StampedPathUnderDotGitInAnotherCase_NeverHashed (test_proof_check.ReviewRoundThree.test_Check_StampedPathUnderDotGitInAnotherCase_NeverHashed) ... ok
 test_Commits_PrefixOfAnotherString_IsNotTheSameCommit (test_proof_check.ReviewRoundThree.test_Commits_PrefixOfAnotherString_IsNotTheSameCommit) ... ok
 test_Stamp_AcceptanceFileIsASymlinkInsideTheRepo_RefusesToWrite (test_proof_check.ReviewRoundThree.test_Stamp_AcceptanceFileIsASymlinkInsideTheRepo_RefusesToWrite) ... ok
-test_Stamp_BaseFlagOnASlice_KeepsTheSliceInStep (test_proof_check.ReviewRoundThree.test_Stamp_BaseFlagOnASlice_KeepsTheSliceInStep) ... ok
+test_Stamp_BaseFlagNamingTheSameCommitAnotherWay_LeavesTheLineAndItsCommentAlone (test_proof_check.ReviewRoundThree.test_Stamp_BaseFlagNamingTheSameCommitAnotherWay_LeavesTheLineAndItsCommentAlone) ... ok
+test_Stamp_BaseFlagOnASliceWithAnotherBase_RefusesAndLeavesTheSliceAlone (test_proof_check.ReviewRoundThree.test_Stamp_BaseFlagOnASliceWithAnotherBase_RefusesAndLeavesTheSliceAlone) ... ok
 test_Stamp_BaseFlagOnAStoryWithAnotherBase_KeepsTheStoryInStep (test_proof_check.ReviewRoundThree.test_Stamp_BaseFlagOnAStoryWithAnotherBase_KeepsTheStoryInStep) ... ok
 test_Stamp_FileNameWithAQuoteOrPipe_StampedAndWatched (test_proof_check.ReviewRoundThree.test_Stamp_FileNameWithAQuoteOrPipe_StampedAndWatched) ... ok
+test_Stamp_SliceWithoutABase_GainsTheOneUsed (test_proof_check.ReviewRoundThree.test_Stamp_SliceWithoutABase_GainsTheOneUsed) ... ok
+test_Stamp_StoryBaseSpelledAnotherWay_LineLeftAlone (test_proof_check.ReviewRoundThree.test_Stamp_StoryBaseSpelledAnotherWay_LineLeftAlone) ... ok
+test_Stamp_StoryWithoutABaseLine_GainsTheBaseTheStampFellBackTo (test_proof_check.ReviewRoundThree.test_Stamp_StoryWithoutABaseLine_GainsTheBaseTheStampFellBackTo) ... ok
 test_Check_ProofLinkThroughASymlinkedFolder_StillOpen (test_proof_check.ReviewRoundTwo.test_Check_ProofLinkThroughASymlinkedFolder_StillOpen) ... ok
 test_Check_RecordBaseDiffersFromTheStorysBase_Fails (test_proof_check.ReviewRoundTwo.test_Check_RecordBaseDiffersFromTheStorysBase_Fails) ... ok
 test_Check_StampedPathUnderDotGit_Refused (test_proof_check.ReviewRoundTwo.test_Check_StampedPathUnderDotGit_Refused) ... ok
@@ -126,6 +130,6 @@ test_Stamp_AcceptanceFrom_SavesOnlyTheAcceptanceLines (test_proof_check.TrackerA
 test_Stamp_TrackerStoryAgain_ReusesSavedAcceptance (test_proof_check.TrackerAndPerformedBy.test_Stamp_TrackerStoryAgain_ReusesSavedAcceptance) ... ok
 
 ----------------------------------------------------------------------
-Ran 126 tests in 19.825s
+Ran 130 tests in 20.689s
 
 OK

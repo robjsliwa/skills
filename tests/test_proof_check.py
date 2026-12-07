@@ -752,18 +752,64 @@ class ReviewRoundThree(RepoCase):
         code, out = self.repo.proof_check()
         self.assertNotIn("record base differs", out)
 
-    def test_Stamp_BaseFlagOnASlice_KeepsTheSliceInStep(self):
+    def test_Stamp_BaseFlagOnASliceWithAnotherBase_RefusesAndLeavesTheSliceAlone(self):
         self.repo.profile()
         self.repo.write("total.go", "package x\n")
         first = self.repo.commit("first")
-        rel = self.repo.slice(status="building", base=first)
+        rel = self.repo.slice(status="building", front="")
+        text = self.repo.read(rel).replace("status: building\n", f"status: building\nbase: {first}           # merge base with main\n")
+        self.repo.write(rel, text)
         later = self.repo.commit("later")
-        self.repo.write("total.go", "package y\n")
         code, out = self.repo.proof_check("stamp", rel, "--base", later)
+        self.assertEqual(code, 2, out)
+        self.assertIn(f"the slice's base is {first}", out)
+        self.assertEqual(self.repo.read(rel), text)
+        self.assertFalse(os.path.exists(self.repo.path(SLICE_RECORD)))
+
+    def test_Stamp_BaseFlagNamingTheSameCommitAnotherWay_LeavesTheLineAndItsCommentAlone(self):
+        self.repo.profile()
+        self.repo.write("total.go", "package x\n")
+        first = self.repo.commit("first")
+        rel = self.repo.slice(status="building", front="")
+        text = self.repo.read(rel).replace("status: building\n", f"status: building\nbase: {first}           # merge base with main\n")
+        self.repo.write(rel, text)
+        self.repo.write("total.go", "package y\n")
+        code, out = self.repo.proof_check("stamp", rel, "--base", self.repo.git("rev-parse", first))
         self.assertEqual(code, 0, out)
-        self.assertIn(f"\nbase: {later}\n", self.repo.read(rel))
+        self.assertIn(f"base: {first}           # merge base with main\n", self.repo.read(rel))
         code, out = self.repo.proof_check()
         self.assertNotIn("record base differs", out)
+
+    def test_Stamp_SliceWithoutABase_GainsTheOneUsed(self):
+        self.repo.profile()
+        first = self.repo.commit("first")
+        rel = self.repo.slice(status="building")
+        code, out = self.repo.proof_check("stamp", rel, "--base", first)
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"\nbase: {first}\n", self.repo.read(rel))
+
+    def test_Stamp_StoryWithoutABaseLine_GainsTheBaseTheStampFellBackTo(self):
+        self.repo.profile()
+        fork = self.repo.git("rev-parse", "--short", "HEAD")
+        self.repo.git("checkout", "-q", "-b", "feat/x")
+        rel = self.repo.story(status="in-progress")
+        self.repo.write("src/a.py", "x = 1\n")
+        self.repo.commit("work")
+        code, out = self.repo.proof_check("stamp", rel)
+        self.assertEqual(code, 0, out)
+        story = self.repo.read(rel)
+        self.assertEqual(story.count("**Base:**"), 1)
+        base_line = [l for l in story.splitlines() if l.startswith("**Base:**")][0]
+        self.assertTrue(base_line.split()[1].startswith(fork) or fork.startswith(base_line.split()[1][:7]), base_line)
+        code, out = self.repo.proof_check()
+        self.assertNotIn("record base differs", out)
+        self.assertNotIn("is not in the stamp", out)
+
+    def test_Stamp_StoryBaseSpelledAnotherWay_LineLeftAlone(self):
+        rel, base = stamped_story(self.repo)
+        code, out = self.repo.proof_check("stamp", rel, "--base", self.repo.git("rev-parse", base))
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"**Base:** {base}\n", self.repo.read(rel))
 
 
 class AfterTheReview(RepoCase):

@@ -73,9 +73,13 @@ a row.
   pin the evidence, and they are the same.
 - **Base.** The commit the story started from: `--base`, else the story's
   `**Base:**` line (a slice's `base:` key), else the merge base with the
-  default branch. When `--base` is given, `stamp` writes it back to the
-  story's `Base` line, because the check fails a record whose base is not the
-  story's.
+  default branch. The check fails a record whose base is not the story's, so
+  `stamp` keeps the two in step: a story with no `Base` line gains the base
+  that was used, and `--base` naming another commit rewrites the story's
+  line. A pairing slice is different, because the pairing skills own its
+  `base:` key: `stamp` adds one when it is missing and refuses a `--base`
+  that names another commit. Update the slice's base the pairing way, then
+  stamp without the flag.
 - **Acceptance.** The number of acceptance lines and a short hash of their
   text. Ticking a box does not change it. Rewording a line does.
 - **Files.** Every path that differs from the base in the working tree, new

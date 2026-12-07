@@ -703,9 +703,15 @@ def refuse_symlink(root, rel):
         raise CannotRun(f"refusing to write through a symlink: {rel}")
 
 
-def set_base(root, story, base):
-    """Keep the story's `**Base:**` line (a slice's `base:` key) equal to the base the stamp used."""
-    if story.kind == "tracker" or story.base == base:
+def set_base(root, story, base, same):
+    """Give the story the base the stamp used, so the check can compare the two.
+
+    Writes only when the story has no base, or names another commit (`same`
+    is False). A base already naming this commit is left as written, spelling
+    and trailing comment included. A slice's existing base is never replaced:
+    the pairing skills own it, and run_stamp refuses before getting here.
+    """
+    if story.kind == "tracker" or (story.base and same):
         return
     lines = read_text(os.path.join(root, story.rel)).splitlines(keepends=True)
     if story.kind == "slice":
@@ -773,6 +779,10 @@ def run_stamp(root, opts):
         raise CannotRun("no base: pass --base or add **Base:** to the story")
     if not git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}", check=False):
         raise CannotRun(f"base {base} is not a commit in this repo")
+    base_matches = Commits(root, [base, story.base]).same(base, story.base)
+    if story.kind == "slice" and story.base and not base_matches:
+        raise CannotRun(f"the slice's base is {story.base}, and --base names another commit. The pairing "
+                        "skills own that field: update it there (git merge-base <default> HEAD), or drop --base")
 
     docs = docs_roots(profile)
     files = [f for f in changed_since(root, base) if not any(f == d or f.startswith(d + "/") for d in docs)]
@@ -813,8 +823,7 @@ def run_stamp(root, opts):
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as fh:
         fh.write("\n".join(head) + "\n" + rest)
-    if opts.base:
-        set_base(root, story, base)
+    set_base(root, story, base, base_matches)
     add_proof_link(root, story, os.path.relpath(full, os.path.dirname(os.path.join(root, story.rel))))
     print(f"stamped {rel}: {len(files)} files, {len(accepted)} acceptance lines, commit {commit}, base {base}")
     return 0

@@ -634,7 +634,10 @@ become checks).
     After the review, reading those fixes again: a dangling symlink is
     refused like any other, a rename stamps the old name as well as the new,
     and if git ever answers a batch of refs with the wrong number of lines
-    nothing resolves.
+    nothing resolves. `stamp` gives a story with no `Base` line the base it
+    used, leaves a base that already names the same commit as written, and
+    refuses `--base` on a slice whose `base:` names another commit, since the
+    pairing skills own that field.
     Still open by design: a tracker story has no `Base` line of its own, so
     its record's base is taken on trust.
 
