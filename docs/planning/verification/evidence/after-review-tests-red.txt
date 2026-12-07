@@ -1,0 +1,19 @@
+ERROR: test_Commits_GitAnswersWithTheWrongNumberOfLines_ResolvesNothing (tests.test_proof_check.AfterTheReview.test_Commits_GitAnswersWithTheWrongNumberOfLines_ResolvesNothing)
+AttributeError: module 'proof_check' has no attribute 'pair_answers'
+FAIL: test_Check_OldNameComesBackAfterARename_Stale (tests.test_proof_check.AfterTheReview.test_Check_OldNameComesBackAfterARename_Stale)
+AssertionError: 'src/old_name.py changed (- ->' not found in 'FAIL 01-01: A1 has no observed value\nFAIL 01-01: stale since c8ffc3c+dirty: src/old_name.py changed and is not in the stamp\nchecked 1 stories, 1 covered, 0 not run rows, 2 failures\n'
+FAIL: test_Stamp_AcceptanceFileIsADanglingSymlinkInsideTheRepo_RefusesToWrite (tests.test_proof_check.AfterTheReview.test_Stamp_AcceptanceFileIsADanglingSymlinkInsideTheRepo_RefusesToWrite)
+AssertionError: 1 != 2 : Traceback (most recent call last):
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/k_/1f3p4mmx47z6482js29y0n5h0000gn/T/skills-test-58uhrknr/docs/planning/shop/proof/142/acceptance.md'
+FAIL: test_Stamp_RecordIsADanglingSymlinkInsideTheRepo_RefusesToWrite (tests.test_proof_check.AfterTheReview.test_Stamp_RecordIsADanglingSymlinkInsideTheRepo_RefusesToWrite)
+AssertionError: 0 != 2 : stamped docs/planning/shop/proof/01-01.md: 2 files, 2 acceptance lines, commit 0bb255d+dirty, base 0bb255d
+FAIL: test_Stamp_RenamedFile_ListsTheOldNameAndTheNew (tests.test_proof_check.AfterTheReview.test_Stamp_RenamedFile_ListsTheOldNameAndTheNew)
+AssertionError: '| src/old_name.py | - |' not found in '# Proof 01-01: Owner applies a discount\n\n**Story:** [01-01](../stories/01-01-a-story.md)\n**Commit:** c79a650\n**Base:** 43402b3\n**Acceptance:** 1 lines, hash ec740556\n**Recorded:** 2026-12-07\n\n## Files\n\n| Path | Blob |\n|---|---|\n| src/new_name.py | a54c0b9b96 |\n\n## Checks\n\n| # | Check performed | Expected | Observed | Artifact |\n|---|---|---|---|---|\n| A1 |  |  |  |  |\n\n## Would not catch\n\n'
+Ran 6 tests in 0.918s
+FAILED (failures=4, errors=1)
+
+The ambiguous-sha test passed on first run; seen failing by mutation:
+RED  [answers paired one line off] AfterTheReview.test_Commits_AmbiguousShortSha_ResolvesToNothingAndKeepsTheOthersAligned
+      AssertionError: '9cf38284a3f4dd49e195902f3e84de98f0067232' is not None
+
+all mutations caught

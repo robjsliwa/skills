@@ -631,6 +631,10 @@ become checks).
     letter case; `stamp` never writes through a symlink; two bases are equal
     only when git resolves both to one commit, never by prefix; and
     `stamp --base` writes the base back to the story so the two agree.
+    After the review, reading those fixes again: a dangling symlink is
+    refused like any other, a rename stamps the old name as well as the new,
+    and if git ever answers a batch of refs with the wrong number of lines
+    nothing resolves.
     Still open by design: a tracker story has no `Base` line of its own, so
     its record's base is taken on trust.
 

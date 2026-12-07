@@ -766,5 +766,81 @@ class ReviewRoundThree(RepoCase):
         self.assertNotIn("record base differs", out)
 
 
+class AfterTheReview(RepoCase):
+    """Gaps found reading the round 3 fixes again, before the PR merged."""
+
+    def test_Stamp_AcceptanceFileIsADanglingSymlinkInsideTheRepo_RefusesToWrite(self):
+        self.repo.profile()
+        os.makedirs(self.repo.path("docs/planning/shop/proof/142"))
+        os.symlink(self.repo.path("src/planted.py"), self.repo.path("docs/planning/shop/proof/142/acceptance.md"))
+        self.repo.write("tmp/issue.md", ISSUE_BODY)
+        code, out = self.repo.proof_check("stamp", "shop/142", "--acceptance-from", self.repo.path("tmp/issue.md"),
+                                          "--base", "HEAD")
+        self.assertEqual(code, 2, out)
+        self.assertIn("symlink", out)
+        self.assertFalse(os.path.exists(self.repo.path("src/planted.py")))
+
+    def test_Stamp_RecordIsADanglingSymlinkInsideTheRepo_RefusesToWrite(self):
+        rel, _ = stamped_story(self.repo)
+        os.makedirs(self.repo.path("docs/planning/shop/proof"))
+        os.symlink(self.repo.path("src/planted.md"), self.repo.path(RECORD))
+        code, out = self.repo.proof_check("stamp", rel)
+        self.assertEqual(code, 2, out)
+        self.assertIn("symlink", out)
+        self.assertFalse(os.path.exists(self.repo.path("src/planted.md")))
+
+    def test_Commits_AmbiguousShortSha_ResolvesToNothingAndKeepsTheOthersAligned(self):
+        stream = "".join(f"commit refs/heads/many\ncommitter t <t@example.com> {1700000000 + i} +0000\ndata 2\nc\n\n"
+                         for i in range(3000))
+        subprocess.run(["git", "fast-import", "--quiet"], cwd=self.repo.root, input=stream, text=True,
+                       capture_output=True, check=True)
+        shas = self.repo.git("rev-list", "many").split()
+        seen, prefix = set(), None
+        for sha in shas:
+            if sha[:4] in seen:
+                prefix = sha[:4]
+                break
+            seen.add(sha[:4])
+        self.assertIsNotNone(prefix, "no two of 3000 commits share four hex digits")
+        refs = [prefix, shas[0], "no-such-ref", shas[1], "many"]
+        commits = pc.Commits(self.repo.root, refs)
+        self.assertIsNone(commits.resolve(prefix))
+        self.assertIsNone(commits.resolve("no-such-ref"))
+        self.assertEqual(commits.resolve(shas[0]), shas[0])
+        self.assertEqual(commits.resolve(shas[1]), shas[1])
+        self.assertEqual(commits.resolve("many"), shas[0])
+        self.assertFalse(commits.same(prefix, prefix))
+
+    def test_Commits_GitAnswersWithTheWrongNumberOfLines_ResolvesNothing(self):
+        self.repo.profile()
+        head = self.repo.git("rev-parse", "HEAD")
+        self.assertEqual(pc.pair_answers(["a", "b"], [f"{head} commit 100"]), {})
+        self.assertEqual(pc.pair_answers(["a"], [f"{head} commit 100"]), {"a": head})
+
+    def test_Stamp_RenamedFile_ListsTheOldNameAndTheNew(self):
+        self.repo.profile()
+        self.repo.write("src/old_name.py", "def total():\n    return 100\n" * 5)
+        base = self.repo.commit("base")
+        rel = self.repo.story(status="in-progress", headers=f"**Base:** {base}\n")
+        self.repo.git("mv", "src/old_name.py", "src/new_name.py")
+        self.repo.commit("rename")
+        code, out = self.repo.proof_check("stamp", rel)
+        self.assertEqual(code, 0, out)
+        record = self.repo.read(RECORD)
+        self.assertIn("| src/new_name.py | ", record)
+        self.assertIn("| src/old_name.py | - |", record)
+
+    def test_Check_OldNameComesBackAfterARename_Stale(self):
+        self.repo.profile()
+        self.repo.write("src/old_name.py", "def total():\n    return 100\n" * 5)
+        base = self.repo.commit("base")
+        rel = self.repo.story(status="in-progress", headers=f"**Base:** {base}\n")
+        self.repo.git("mv", "src/old_name.py", "src/new_name.py")
+        self.repo.proof_check("stamp", rel)
+        self.repo.write("src/old_name.py", "def total():\n    return 100\n" * 5)
+        code, out = self.repo.proof_check()
+        self.assertIn("src/old_name.py changed (- ->", out)
+
+
 if __name__ == "__main__":
     unittest.main()

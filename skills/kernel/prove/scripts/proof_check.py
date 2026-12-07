@@ -425,7 +425,8 @@ def changed_since(root, base):
     # never matches a real file.
     def names(out):
         return [n for n in (out or "").split("\0") if n]
-    changed = names(git(root, "diff", "--name-only", "-z", base, check=False)) if base else []
+    # --no-renames: a rename is a delete and an add, so the old name is listed too.
+    changed = names(git(root, "diff", "--name-only", "--no-renames", "-z", base, check=False)) if base else []
     untracked = names(git(root, "ls-files", "--others", "--exclude-standard", "-z", check=False))
     return sorted(set(changed) | set(untracked))
 
@@ -479,6 +480,23 @@ def docs_roots(profile):
             doc_root(profile, "features", "docs/features")]
 
 
+def pair_answers(refs, lines):
+    """Match `git cat-file --batch-check` output to the refs asked, by position.
+
+    git prints one line per ref: `<sha> commit <size>`, or `<ref> missing` for
+    one it cannot resolve (an ambiguous short sha included). If the counts
+    ever differ, the positions cannot be trusted, so nothing resolves.
+    """
+    if len(lines) != len(refs):
+        return {}
+    out = {}
+    for ref, line in zip(refs, lines):
+        parts = line.split()
+        if len(parts) >= 2 and parts[1] == "commit" and re.fullmatch(r"[0-9a-f]{40,64}", parts[0]):
+            out[ref] = parts[0]
+    return out
+
+
 class Commits:
     """Resolve many refs to full commit shas in one git call.
 
@@ -493,10 +511,7 @@ class Commits:
             return
         r = subprocess.run(["git", "cat-file", "--batch-check"], cwd=root, text=True, capture_output=True,
                            input="".join(f"{ref}^{{commit}}\n" for ref in wanted))
-        for ref, line in zip(wanted, r.stdout.splitlines()):
-            parts = line.split()
-            if len(parts) >= 2 and parts[1] == "commit" and re.fullmatch(r"[0-9a-f]{40,64}", parts[0]):
-                self.shas[ref] = parts[0]
+        self.shas = pair_answers(wanted, r.stdout.splitlines())
 
     def resolve(self, ref):
         return self.shas.get(ref)
@@ -679,12 +694,10 @@ def add_proof_link(root, story, link):
 
 def refuse_symlink(root, rel):
     """stamp writes only to real paths: never through a symlink, even one that stays in the repo."""
-    if os.path.exists(os.path.join(root, rel)) or os.path.islink(os.path.join(root, rel)):
-        target = os.path.join(root, rel)
-    else:
-        target = os.path.dirname(os.path.join(root, rel))
-        rel = os.path.dirname(rel)
-    while not os.path.exists(target) and target != root:
+    # lexists, not exists: a dangling link "does not exist" but is still a link
+    # the write would follow.
+    target = os.path.join(root, rel)
+    while not os.path.lexists(target) and target != root:
         target, rel = os.path.dirname(target), os.path.dirname(rel)
     if os.path.realpath(target) != os.path.normpath(os.path.join(root, rel)):
         raise CannotRun(f"refusing to write through a symlink: {rel}")

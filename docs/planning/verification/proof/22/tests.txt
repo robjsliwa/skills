@@ -31,6 +31,12 @@ test_Touching_NoFeatureListsTheFile_SaysSo (test_feature_map_check.Touching.test
 test_Touching_Record_ReadsItsFilesTable (test_feature_map_check.Touching.test_Touching_Record_ReadsItsFilesTable) ... ok
 test_Baseline_SameProfile_SameCoverageInBothScripts (test_parity.Parity.test_Baseline_SameProfile_SameCoverageInBothScripts) ... ok
 test_SharedHelpers_InBothScripts_AreIdentical (test_parity.Parity.test_SharedHelpers_InBothScripts_AreIdentical) ... ok
+test_Check_OldNameComesBackAfterARename_Stale (test_proof_check.AfterTheReview.test_Check_OldNameComesBackAfterARename_Stale) ... ok
+test_Commits_AmbiguousShortSha_ResolvesToNothingAndKeepsTheOthersAligned (test_proof_check.AfterTheReview.test_Commits_AmbiguousShortSha_ResolvesToNothingAndKeepsTheOthersAligned) ... ok
+test_Commits_GitAnswersWithTheWrongNumberOfLines_ResolvesNothing (test_proof_check.AfterTheReview.test_Commits_GitAnswersWithTheWrongNumberOfLines_ResolvesNothing) ... ok
+test_Stamp_AcceptanceFileIsADanglingSymlinkInsideTheRepo_RefusesToWrite (test_proof_check.AfterTheReview.test_Stamp_AcceptanceFileIsADanglingSymlinkInsideTheRepo_RefusesToWrite) ... ok
+test_Stamp_RecordIsADanglingSymlinkInsideTheRepo_RefusesToWrite (test_proof_check.AfterTheReview.test_Stamp_RecordIsADanglingSymlinkInsideTheRepo_RefusesToWrite) ... ok
+test_Stamp_RenamedFile_ListsTheOldNameAndTheNew (test_proof_check.AfterTheReview.test_Stamp_RenamedFile_ListsTheOldNameAndTheNew) ... ok
 test_Check_200Stories_UnderTwoSeconds (test_proof_check.BaselineAndSpeed.test_Check_200Stories_UnderTwoSeconds) ... ok
 test_Check_ExemptStory_Skipped (test_proof_check.BaselineAndSpeed.test_Check_ExemptStory_Skipped) ... ok
 test_Check_SliceBeforePairingBaseline_Skipped (test_proof_check.BaselineAndSpeed.test_Check_SliceBeforePairingBaseline_Skipped) ... ok
@@ -120,6 +126,6 @@ test_Stamp_AcceptanceFrom_SavesOnlyTheAcceptanceLines (test_proof_check.TrackerA
 test_Stamp_TrackerStoryAgain_ReusesSavedAcceptance (test_proof_check.TrackerAndPerformedBy.test_Stamp_TrackerStoryAgain_ReusesSavedAcceptance) ... ok
 
 ----------------------------------------------------------------------
-Ran 120 tests in 18.994s
+Ran 126 tests in 19.825s
 
 OK
