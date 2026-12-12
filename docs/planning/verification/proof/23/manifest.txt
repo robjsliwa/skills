@@ -1,0 +1,2 @@
+['./skills/kernel/feature-map', './skills/kernel/prove']
+16:- `prove`, a kernel skill: a proof record beside each story or slice, one row

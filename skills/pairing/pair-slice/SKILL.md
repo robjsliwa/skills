@@ -83,7 +83,10 @@ questions, in this order, skipping any the source already answers:
    diagram, corrected, usually becomes the slice's `Picture`.
 2. **Who and what they see**: the person this serves and why it matters now
    (the `Scenario`), and what they will do and see once it merges (the
-   `Demo`). Propose both from the source; the user corrects.
+   `Demo`). Propose both from the source; the user corrects. Name the
+   features the piece changes, from the feature index (the `feature-map`
+   skill): if the user's words for the piece match no feature, say so and ask
+   whether it is a new one.
 3. **In and out**: what this slice does not do, especially the tempting
    neighbours. Out-of-slice work becomes `later` rows in `ROADMAP.md`.
 4. **Acceptance**: two to five observable checks, each with how it will be
@@ -127,7 +130,8 @@ overruled it.
    and its PR is merged: its slice file and roadmap row become `merged`.
 4. Write the source copy or entry from step 2, any `later` rows, and the
    slice file per MEMORY-BANK.md with `status: building`, the header the
-   critic passed, the applicable ADRs in `adrs`, an empty `Journal` except a
+   critic passed, the applicable ADRs in `adrs`, the feature slugs in
+   `features` (or `none (<reason>)`), an empty `Journal` except a
    first `Decision: Slice carved` entry that records the questions asked, the
    answers, what was cut, and any critic objection the user overruled.
 5. Update `ROADMAP.md` (the row's slice number and status) and `STATE.md`

@@ -3,8 +3,9 @@ name: review-change
 description: >-
   Review a change against a fixed base on up to four separate axes, each in
   its own sub-agent: Standards (the repo's rules, REVIEW.md, and a short smell
-  baseline), Spec (does it do what the story, slice, or PR promised),
-  Decisions (ADRs, glossary, system boundary, stack), and Security. The depth
+  baseline), Spec (does it do what the story, slice, or PR promised, with the
+  proof record's checks performed again), Decisions (ADRs, glossary, system
+  boundary, stack, the feature map), and Security. The depth
   (quick, standard, deep) follows the risk of what the change touches. Fresh
   verifiers then vote on every finding, and survivors are tagged Important,
   Nit, or Pre-existing. Presents the reports side by side, unmerged. Use when
@@ -91,11 +92,13 @@ already reported:
 
 | Depth | Reviewers | Verifiers |
 |---|---|---|
-| Quick | Spec, plus Security if any code changed | 1 |
+| Quick | Spec, plus Security if any code changed, plus the Decisions feature map check if any code changed and the repo has a feature map | 1 |
 | Standard | All four | 2, plus a third on a split vote |
 | Deep | All four | 3 |
 
-With no spec source, Quick runs Standards in Spec's place. Work out the depth
+With no spec source, Quick runs Standards in Spec's place. At Quick, Decisions
+checks one thing only, a user-visible change with no feature map change,
+because small label and message changes are exactly where the map goes stale. Work out the depth
 from the whole change on every round: it can rise and never falls, so a fix
 that reaches a sensitive path turns the review Deep. Done when the depth and
 the reason for it are named.
@@ -118,10 +121,21 @@ is a finding even when the tests pass. For a **slice**, run each acceptance
 line's `Check`. A recorded `Drift` entry, or a story's `Out of scope` item,
 is not a finding.
 
+**Re-perform, do not trust.** When the story or slice has a proof record (the
+`prove` skill's `PROOF-FORMAT.md`), the reviewer may read its `Check
+performed` and `Expected` columns to learn what was claimed, then performs
+each check itself and writes down what it saw before comparing with the
+record's `Observed` column. Its own observation disagreeing with the record is
+a finding, and so is a row whose check does not exercise the acceptance line
+it claims to prove. A `not run` row is not a finding; perform it if this
+context can, and report what you saw. The builder's record is a claim. It
+never counts as the reviewer's evidence.
+
 **Decisions.** Does the code respect what the repo has decided? Sources:
 every ADR the spec lists plus any other ADR under `docs/adr/` the diff
-touches; `GLOSSARY.md`; `CONTEXT.md`; and the stack, from `CLAUDE.md` or the
-pairing working agreement's `Stack` and `Layout`. Report:
+touches; `GLOSSARY.md`; `CONTEXT.md`; the feature map at the profile's
+`Docs / Features` path; and the stack, from `CLAUDE.md` or the pairing working
+agreement's `Stack` and `Layout`. Report:
 
 - contradictions of an ADR,
 - new identifiers or terms that conflict with `GLOSSARY.md` or use one of its
@@ -129,6 +143,14 @@ pairing working agreement's `Stack` and `Layout`. Report:
 - a new actor or external system the change talks to that `CONTEXT.md` does
   not show inside or across its boundary,
 - new dependencies outside the stack, and layering violations,
+- a change to what a user sees with no change to the feature map. First the
+  fact: `git diff --name-only <base>...HEAD -- <the profile's Docs / Features
+  path>` prints nothing. Then the judgement: the diff changes user-visible
+  behaviour (a label, a message, a route, a command or its output, a screen,
+  an endpoint's response). Both true is a finding, a hard violation, that
+  names every feature file that should have changed: the `feature-map`
+  skill's `feature_map_check.py touching <changed files>` lists the
+  candidates. Skip this when the repo has no feature map,
 - choices made in this diff that clear the ADR bar (hard to reverse,
   surprising without context, a real trade-off) but have no ADR.
 
@@ -157,6 +179,13 @@ shape. Report one only when it makes this change harder to read or change.
    this change uses.
 9. **Misleading name.** A name that says something other than what the code
    does, or a word the glossary would not use.
+10. **A test that cannot fail.** It asserts on its own mock, or repeats the
+    implementation's logic back to it, so it stays green whatever the code
+    does. Name what a caller would observe instead.
+11. **A comment that explains away a shortcut.** "Skipping validation here
+    for now," "tests cover this elsewhere," "safe because callers always
+    check." The comment is where the missing work was written down instead of
+    done. Report the shortcut, not the comment.
 
 ## 4. Run it
 
@@ -173,7 +202,9 @@ the smell baseline above), the review rules, and this brief:
 > Under 400 words. Say "no findings" if there are none.
 
 The Spec sub-agent may run the story's `Verification` and the acceptance
-checks; the others only read, apart from a scanner the profile names.
+checks, and re-performs the proof record's checks; its prompt tells it to
+record its own observation for each row before it reads the `Observed`
+column. The others only read, apart from a scanner the profile names.
 
 **No sub-agent tool?** Run the axes one after another yourself. Before
 each, re-read the diff and that axis's sources from disk as if for the first
@@ -230,7 +261,8 @@ Tag each survivor with exactly one:
   Honour any nit cap in `REVIEW.md`, keeping the ones that matter most.
 
 A Spec finding about something missing has no line to blame; tag it Important
-or Nit.
+or Nit. The same goes for a feature map that did not change: the omission
+belongs to this change, so it is Important, never Pre-existing.
 
 ## 7. Presenting
 
@@ -245,9 +277,37 @@ reason for each, so a wrong drop can be caught.
 
 End with a count, then the worst finding within each axis; with nothing to
 fix, say that plainly. If any Security finding is Important, add: **not ready
-to merge**. If the same class of finding has now come up in earlier rounds, or
-a rule keeps being applied by hand, name it as a candidate for `REVIEW.md`,
-`CLAUDE.md`, or a lint rule.
+to merge**.
+
+## 8. A repeated finding becomes a rule
+
+A comment that keeps coming back is a process bug, and a line in a file is
+something an agent can read and still skip. So in every mode, before closing
+the report, look for a repeat: the same class of finding in an earlier round
+of this review, in the findings the caller passed in, in the `Review round`
+entries of past slice or story journals, or in the PR's earlier review
+comments, whether it was fixed or dismissed each time. Also count a rule the
+reviewers keep applying by hand.
+
+For each repeat, propose one home, the first that can hold it:
+
+1. **A lint rule or a test.** The check is mechanical: it runs every time and
+   says pass or fail.
+2. **A hook** (pre-commit, CI step, or a host hook) when it is a check on the
+   act, not on the code.
+3. **`REVIEW.md`**, when it takes a reviewer's judgement. If the repeat was a
+   false positive, the rule says what not to flag.
+4. **`CLAUDE.md`** (or `AGENTS.md`), last, for a convention the builder must
+   know before writing.
+
+A new rule in the first two homes needs **red proof** before it counts: run
+it against the offending code as it was, see it fail, and journal the failing
+output as a `Red proof` entry (the `tdd` skill's `TESTS.md`). A check that
+never failed has not shown it can catch anything.
+
+This skill proposes; the caller and the user decide and make the change as
+its own step. Name the candidate, its home, and the findings it would have
+caught.
 
 ## Rules
 
@@ -261,3 +321,7 @@ a rule keeps being applied by hand, name it as a candidate for `REVIEW.md`,
 - **Nothing reaches the user unverified**, and nothing is dropped silently.
 - **Never report a finding twice.** A re-review reports only what is new.
 - **Report, don't fix.** Dispositions belong to the caller and the user.
+- **The builder does not grade itself.** Spec re-performs the checks; the
+  proof record tells it what was claimed, not what is true.
+- **Prefer a check to a rule.** A repeated finding goes to a lint rule or test
+  first, and a new check is seen failing before it counts.

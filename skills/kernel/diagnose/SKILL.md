@@ -4,8 +4,8 @@ description: >-
   A disciplined loop for hard bugs and performance regressions: build a
   feedback loop that goes red on this bug, shrink the repro, rank hypotheses
   and test them one at a time with tagged instrumentation, fix only what the
-  evidence confirms, pin it with a regression test, clean up, and record the
-  dead ends. Use when a bug survives two guesses, when there is no fast red
+  evidence confirms, pin it with a regression test that has been seen failing
+  without the fix, clean up, and record the dead ends. Use when a bug survives two guesses, when there is no fast red
   signal, when something got slower, or when the user says "debug this,"
   "why is this failing," "it's flaky," or "this got slow."
 argument-hint: "The symptom: an error, a failing test, a slow path, or 'it does X when it should do Y'."
@@ -21,6 +21,13 @@ says why. Each phase has a gate; do not cross it early.
 Read `docs/agents/profile.md` for the fast test command and how to run the
 app. If it is missing, use the repo's obvious commands and say once that
 `/repo-setup` would make them explicit.
+
+**Name the feature first.** When the symptom is in the user's words ("the
+discount box is broken"), read the feature index (`docs/features/README.md`,
+the `feature-map` skill) and say which feature is meant and where it lives
+before touching code. Its file names the code behind it and the steps to see
+it working, which are usually the first reproduction. If no feature matches,
+say so and ask; do not debug the nearest-sounding one.
 
 ## 1. Build a feedback loop that goes red
 
@@ -94,10 +101,30 @@ fix, go back to phase 3 with the new evidence.
 
 Turn the loop into a permanent test, at the seam where the bug is cheapest to
 describe: usually the public boundary a user of the code would call, not the
-private function you changed. Confirm it fails without the fix (stash the
-fix, run, restore) and passes with it. For a performance bug, a benchmark
-with a recorded threshold, or a note of why one is not practical. Follow the
-`tdd` skill's naming and seam rules.
+private function you changed. For a performance bug, a benchmark with a
+recorded threshold, or a note of why one is not practical. Follow the `tdd`
+skill's naming and seam rules.
+
+**Red proof.** The test does not count until it has been seen failing. Take
+only the fix out and leave the new test in place: `git stash push <the files
+holding the fix>`, or revert the hunk by hand. A bare `git stash` would take
+the test away too. Run the test against the code without the fix, and save
+the failing output. Journal it as a `Red proof` entry (the `tdd` skill's
+`TESTS.md` has the shape; it goes where phase 8 puts the record) with the
+command and the real failing lines. Only then restore the fix and see it pass. A test that
+passes without the fix does not catch this bug: rewrite it at another seam
+and try again.
+
+**Gate:** a `Red proof` entry with real failing output exists before the fix
+is restored.
+
+If the bug showed in a feature a user sees, perform that feature's "How to
+see it" once more with the fix in. Update the feature file if what the user
+sees changed, add the broken case to "What the user sees" if it was not
+there, and set its status: `verified <sha>` when the steps pass on a commit,
+otherwise `unverified: fixed in <where>, not yet committed`. If the bug is
+not fixed when you stop, the status reads `unverified: demo failed <date>,
+see diagnose`.
 
 ## 7. Remove instrumentation
 
@@ -105,7 +132,9 @@ with a recorded threshold, or a note of why one is not practical. Follow the
 grep -rn "DEBUG-7f3a" .
 ```
 
-Remove every hit, and any scratch scripts that do not become tests. Run the
+Remove every hit, and any scratch scripts that do not become tests. When a
+journal entry quotes an instrumented line as evidence, drop the tag from the
+quote so the record does not trip the grep. Run the
 fast tests once more. **Gate:** the grep returns nothing.
 
 ## 8. Record the dead ends
@@ -120,7 +149,9 @@ Write a short entry where the next reader will find it:
 - **Otherwise:** a section in the PR description.
 
 The entry holds the loop command, the minimal repro, every hypothesis tried
-with the evidence for or against it, the cause, and the fix. The wrong
+with the evidence for or against it, the cause, and the fix. The `Red proof`
+entry from phase 6 sits beside it, under the same rule: in the slice journal,
+the story journal, or the PR description. The wrong
 hypotheses answer "why didn't you just..." for the reviewer.
 
 ## When to stop and ask the user
@@ -140,4 +171,5 @@ hypotheses answer "why didn't you just..." for the reviewer.
 - **One hypothesis at a time**, with its prediction written first.
 - **Every debug line is tagged**, and the tag is grepped out before commit.
 - **Show real output**, trimmed to the signal. Never "that should fix it."
+- **A regression test counts only after it has been seen failing.**
 - **The dead ends are part of the result.** Record them.

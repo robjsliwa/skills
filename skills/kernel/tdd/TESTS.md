@@ -97,10 +97,47 @@ AssertionError: expected quantity_of("apple") == 2, got 1
 To get there, add the empty function or type first so the test compiles, then
 watch the assertion fail.
 
+## Red proof
+
+A test that has never failed has not shown it can. That matters most for the
+tests written after the code: a regression test for a bug that is already
+fixed, or a check added because someone corrected the agent ("never call the
+mailer from a handler"). Those pass the first time they run, which proves
+nothing.
+
+So before such a test counts, run it once against the code **without** the
+fix, and keep the failing output:
+
+1. Take only the fix out and keep the test: `git stash push <the files holding
+   the fix>`, revert the hunk, or check the test out onto the commit before
+   the fix. A bare `git stash` removes an uncommitted test as well. For a new lint rule or hook, run it on the
+   offending code as it was.
+2. Run the test. It must fail, for the reason the bug or the correction is
+   about. If it passes, the test does not catch the thing; rewrite it.
+3. Journal a `Red proof` entry with the command and the real failing lines.
+4. Put the fix back. Run it again: green.
+
+```markdown
+### 2026-12-07 Red proof: total ignores the discount code
+**What:** `Cart_ApplyingCode_UpdatesTotal` fails without the fix.
+**Why:** the regression test must be able to catch this bug coming back.
+**How:** `git stash push src/shop/cart.py`, ran the test, `git stash pop`.
+**Evidence:** `AssertionError: total after SAVE10: expected 90.00, got 100.00`,
+then green with the fix restored.
+**Considered:** asserting on the handler's return value (would pass while the
+page still showed the old total).
+```
+
+A test written first in the normal loop already has its red: the run before
+the code existed. It needs no separate entry.
+
 ## Smells
 
 - A test that needs ten lines of setup: the subject has too many collaborators.
 - A test that changes every time you refactor: it is testing internals.
 - A test that never failed: you did not see the red, so you do not know it can.
+- A test that asserts on its own mock, or repeats the implementation's
+  arithmetic back to it: it passes whatever the code does. Assert on an outcome
+  a caller would see, with the expected value written out by hand.
 - A test with sleeps: inject the clock.
 - Tests that pass alone and fail together: shared state; give each test its own.

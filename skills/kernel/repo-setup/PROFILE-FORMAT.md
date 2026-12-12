@@ -22,6 +22,8 @@ Code-along: docs/code-along
 Research: docs/research
 Spikes: docs/spikes
 Detours: docs/detours
+Features: docs/features
+Inventory: off          # reserved; not read yet
 
 ## Commands
 Fast tests: <cmd>
@@ -35,9 +37,24 @@ Viewer port: 4178
 ## Review
 Security: auto   # auto, a command or skill, or "off"
 Depth: auto      # auto, quick, standard, or deep
+
+## Proof
+Since: all       # adoption baseline: "all", or <slug>/<story id> per planning slug
+Exempt:          # done stories at or after the baseline that stay unproven
+Check: python3 docs/agents/checks/feature_map_check.py && python3 docs/agents/checks/proof_check.py
+UI: a value read from the rendered page (text, an element's state), with the app running; screenshots support it
+API: the status line and the asserted field of the response, from curl or the repo's client
+CLI: the command and the asserted line of its output
+Job: the log line the job wrote, or the row it changed, read back after it ran
+Library: an example script or REPL line that prints the asserted value
+
+## Doors
+deploy: make deploy
+migrate-prod: ./scripts/migrate --env prod
 ```
 
-Write exactly these sections and keys, in this order. `Notes` may run to several
+Write exactly these sections and keys, in this order. `## Doors` is optional:
+leave it out when the user names no one-way action. `Notes` may run to several
 lines: indent continuation lines by two spaces, or use a short fenced block
 directly under the `Notes:` line.
 
@@ -62,6 +79,28 @@ directly under the `Notes:` line.
 | Diagrams / Viewer port | Port for `visualize`'s docs viewer. | `4178` |
 | Review / Security | How `review-change` fills its Security axis. `auto`: the agent's own security review if it has one, otherwise the built-in brief. A command or skill name: run that as well as the built-in brief, for example `semgrep scan --config auto` or `/security-review`. `off`: skip the axis, and the report says so. | `auto` |
 | Review / Depth | How hard `review-change` looks. `auto` sets it per change from the paths touched and the size; a fixed value applies to every change. | `auto` |
+| Docs / Features | The feature map: an index and one file per feature, owned by `feature-map`. | `docs/features` |
+| Docs / Inventory | Reserved for comparing the map with a route or command list. Not read yet; write `off`. | `off` |
+| Proof / Since | The adoption baseline. `all` covers every story. `shop/02-04, pairing/0007` covers each named planning slug (and `pairing` for slices) from that id on, and every slug it does not name. Stories before it are never checked. | none: proof is not adopted, and both check scripts print a notice and exit 0 |
+| Proof / Exempt | Single stories, `<slug>/<id>`, comma separated, that the checks skip: stories already `done` when proof was adopted that sort after the baseline. | empty |
+| Proof / Check | The one command that runs both check scripts, for builders, `pair-ship`, CI, and hooks. | the scripts inside the `prove` and `feature-map` skills |
+| Proof / UI, API, CLI, Job, Library | What counts as evidence for each kind of change. `prove` reads the line for the kind it is proving. A row always needs an asserted value; a screenshot only supports one. | the lines shown above |
+| Doors | One-way actions: `name: command`, one per line (deploy, production migration, send, delete, publish, pay). Skills already ask for a yes before these; `repo-setup` can also turn them into host rules that hold whatever the model does. | none |
+
+## Proof and the baseline
+
+`Since` is what lets a repo adopt proof in the middle of its life. Ids compare
+as numbers, phase then story: `02-04` is after `02-03` and before `03-01`. A
+pairing slice compares by its number. Write one entry per planning slug that
+has done work:
+
+```text
+Since: shop/02-04, billing/01-02, pairing/0007
+Exempt: shop/02-06
+```
+
+A new repo, or one with no done stories, writes `Since: all`. The adoption
+steps for a repo with done stories are in [ADOPTION.md](ADOPTION.md).
 
 ## Notes recipes
 

@@ -46,6 +46,7 @@ docs/planning/<slug>/
                                 + "As built" section when the user diverged
   lessons/NN-MM-<slug>.md       one lesson per story; debrief appended at the end
   lessons/NN-MM-<slug>.ref.patch  the verified reference solution, as a patch
+  proof/NN-MM.md                proof of the code the user wrote, at the debrief
 docs/code-along/
   NOTES.md                      the learner: default mode, pace, known languages,
                                 hard rules, session log
@@ -162,7 +163,10 @@ Read DEBRIEF.md and follow it. In outline:
 3. **Recall.** Two or three fresh questions about the ideas the lesson taught,
    asked about the user's own code.
 4. **Decide the outcome** with the user: done as-is, done with changes,
-   partial, or pivot. Write what DEBRIEF.md's outcome table says for it.
+   partial, or pivot. Write what DEBRIEF.md's outcome table says for it. A
+   done outcome first gets a proof record for the code the user wrote (the
+   `prove` skill; rows they performed read `performed by <name>`), and the
+   feature files it names are brought up to date.
 5. **Record** learning records for what the user demonstrated, the debrief
    section in the lesson, `status: debriefed`, and the session log.
 6. **Next.** On done or done with changes, ask the user to commit, then offer
@@ -175,7 +179,7 @@ Read DEBRIEF.md and follow it. In outline:
 
 - **The user's hands write the project.** Never create or edit source or test
   files in the working tree on your own initiative. You write lessons,
-  reference patches, story status, and notes. If the user explicitly asks you
+  reference patches, story status, proof records, feature files, and notes. If the user explicitly asks you
   to apply a block ("paste the fixtures for me"), you may, for that block, and
   the debrief records it as applied by the agent. If they want the whole story
   done for them, suggest `tdd` for it; mixing is fine.
@@ -216,6 +220,8 @@ Before closing a debrief:
 - [ ] Every divergence that changes behaviour or a contract was discussed and
       recorded.
 - [ ] Every acceptance criterion is checked off or carried into a remainder.
+- [ ] A done story has a proof record for the user's own code, and the check
+      passes.
 - [ ] Dependent stories affected by a change were amended, with the user's
       approval, or the drift was recorded in `phases.md`.
 - [ ] Learning records were written only for demonstrated understanding.

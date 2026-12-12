@@ -4,8 +4,9 @@ description: >-
   Write and open the pull request for a finished change, in every flow: a
   body with why, a Mermaid picture of the change in the type that fits it
   (sequence, before/after, state, data), a what, why, and how row for every
-  concern, the rationale journal with its dead ends, decisions, testing, risk,
-  and how to revert.
+  concern, the rationale journal with its dead ends, decisions, testing taken
+  from the proof record (expected, observed, and what was not run), risk, and
+  how to revert.
   Builds from the journal (a pairing slice's or a story's), the ADRs, and the
   diff, never from memory of the chat. Use whenever a PR or merge request is
   opened or its description written or refreshed: when the user says "open a
@@ -40,8 +41,15 @@ Read, in this order:
    `CONTEXT.md` diffs.
 4. **The change**: `git log --reverse <base>..HEAD` and
    `git diff <base>...HEAD`, where `<base>` is `git merge-base <default> HEAD`.
-5. **Evidence**: the review reports if `review-change` ran, and the last
-   full check run.
+5. **Evidence**: the story's or slice's proof record (the `**Proof:**` link,
+   or `proof/NN-MM.md` beside the stories; format in the `prove` skill's
+   `PROOF-FORMAT.md`), the review reports if `review-change` ran, and the last
+   full check run. Run the `prove` skill's check before quoting the record: a
+   record that fails it (stale, a row missing) is fixed first, not quoted.
+
+**Nothing committed yet?** `tdd` does not commit unasked, so the log may be
+empty and the proof may be stamped `<sha>+dirty`. Ask to commit first, then
+stamp the proof again so it names the commit; the PR is written after that.
 
 **No journal?** Reconstruct one before writing: walk the commits oldest
 first and, for each, write a journal entry (What, Why, How, Evidence,
@@ -79,10 +87,26 @@ Fill [assets/pr-template.md](assets/pr-template.md). Write it to a scratch
 file outside the repo (under `$TMPDIR`), or where the caller says (local
 mode in `pair-ship`). Map each journal entry to its commit from the log.
 
-`Testing`, `Risk`, and `How to revert` are never removed. Write them from the
-journal's evidence and from what the diff touches: a migration, a public API,
-data written, a flag. `Testing` says what the checks would miss. If the sources
-cannot answer one, ask the user rather than guess.
+`Testing`, `Risk`, and `How to revert` are never removed. Write `Risk` and
+`How to revert` from the journal's evidence and from what the diff touches: a
+migration, a public API, data written, a flag. If the sources cannot answer
+one, ask the user rather than guess.
+
+**`Testing` is built from the proof record**, not from memory of the session:
+
+- One table row per record row: the acceptance line, the check performed,
+  expected, observed. Copy the cells; do not paraphrase them. An `F` row has
+  no acceptance line; write the neighbouring feature's name there.
+- Keep every `not run` row with its reason and the step for a person, and
+  every `performed by` row with the name. Never drop or soften one: the person
+  approving decides whether the gap matters.
+- Then the commit the proof was stamped on, the check script's summary line,
+  and the full check's result.
+- Then **what the checks would not catch**, from the record's "Would not
+  catch" plus anything the diff touches that no row exercises.
+- No record? Say `No proof record` as the first line, list only the commands
+  that actually ran with their real results, and say that `prove` was not run.
+  Never invent rows.
 
 Done when every section is filled or removed, every row in `What changed`
 has all of What, Why, and How, the rationale journal keeps the dead ends,
@@ -111,6 +135,6 @@ its own state lives.
 - **Keep the dead ends.** They answer "why didn't you just...".
 - **A diagram unless there is nothing to draw**, and then say so.
 - **Every PR says how it was tested, what could go wrong, and how to undo
-  it.**
+  it.** Testing quotes the proof record, `not run` rows included.
 - **Opening a PR needs a yes in chat**, each time.
 - **No em dashes** in the body.

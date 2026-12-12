@@ -57,6 +57,13 @@ Check silently, in this order, and stop at the first row that matches:
 
 ## Decide from the goal
 
+If the goal points at part of the product in the user's own words ("the
+discount box is broken," "the thing in the left sidebar"), read the feature
+index first (`docs/features/README.md`, the `feature-map` skill) and name the
+matching feature in your answer, with where it lives. If nothing matches, say
+so and ask which part they mean before recommending anything. The mode you
+hand over to starts from that feature's file, not from a guess.
+
 If the user gave a goal, weigh it against the table above. Recommend one mode,
 with the reason in one line and the first command. Name the runner-up only when
 it was close, in one more line.
@@ -91,7 +98,8 @@ elaborate-current-phase   this phase only, via to-story → stories/NN-MM-*.md
    │                          see, owning its tasks
 tdd  or  code-along        one story per context window; flip Status to done
    │                         tdd builds it for you, task by task; code-along builds
-   │                         it with you, as a lesson you code, then a debrief
+   │                         it with you, as a lesson you code, then a debrief;
+   │                         either way it ends with a proof record (prove)
 review-change              review against the story, scaled to its risk
    │
    └── every story in the phase done ──► elaborate-current-phase again,
@@ -128,7 +136,8 @@ learn the stack. The two mix freely, story by story.
 
 Every mode reads and writes the same files, so switching later is free:
 `CONTEXT.md` (system context), `GLOSSARY.md` (language), `docs/adr/` (decisions),
-`docs/agents/profile.md` (tracker and commands), `CLAUDE.md` (agent contract). A
+`docs/agents/profile.md` (tracker and commands), `docs/features/` (the feature
+map), `CLAUDE.md` (agent contract). A
 feature designed in the full loop can be built story by story with `code-along`,
 or slice by slice with `/pair-slice` pointed at its `design.md`.
 

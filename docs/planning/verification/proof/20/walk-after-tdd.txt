@@ -1,0 +1,10 @@
+$ python3 docs/agents/checks/feature_map_check.py
+checked 2 features, 1 stories covered, 0 failures
+exit code: 0
+$ python3 docs/agents/checks/proof_check.py
+checked 1 stories, 1 covered, 1 not run rows, 0 failures
+exit code: 0
+$ python3 -m unittest discover -s tests
+Ran 8 tests in 0.000s
+
+OK

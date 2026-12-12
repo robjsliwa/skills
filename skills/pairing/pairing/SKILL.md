@@ -73,7 +73,8 @@ follow the switch without comment and record the mode in the journal entry.
    hypothesis, test it. After two wrong hypotheses, or when there is no fast
    red signal, say so and call the Skill tool with `diagnose`, starting from
    its feedback loop; its phases become this step, and its record is a
-   `Debug:` journal entry. Tag any debug logging with a `[DEBUG-xxxx]` prefix
+   `Debug:` journal entry, with the regression test's failing run without the
+   fix as a `Red proof` entry. Tag any debug logging with a `[DEBUG-xxxx]` prefix
    and grep it out before committing. Journal the dead ends; the wrong
    hypotheses are the most valuable part for the PR reader.
 
@@ -95,8 +96,19 @@ follow the switch without comment and record the mode in the journal entry.
    only files the user is deliberately holding back.
 
 7. **Next.** Propose the next step from the plan. When every plan step is
-   ticked, run each acceptance check; when they pass, say the slice looks
-   ready and suggest `/pair-ship`.
+   ticked, close the slice out before suggesting `/pair-ship`:
+
+   - **Feature map.** If the slice changed what a user sees, update each
+     feature file its `features:` key names, or create it, as the
+     `feature-map` skill says. It rides in the slice's branch like any step.
+   - **Proof.** Follow the `prove` skill for the slice: stamp the record
+     (`docs/pairing/proof/NNNN.md`), then one row per acceptance line from its
+     `Check`. A check the user ran during the step loop reads `performed by
+     <name>: <what they reported>`; one nobody could run reads `not run:
+     <reason>`. Run the check; it must exit 0.
+
+   Journal both as one step, commit, then say the slice looks ready and
+   suggest `/pair-ship`.
 
 A refactor is its own step, green before and green after, with its own commit.
 A step that turns out bigger than proposed gets split: commit what is green,
@@ -118,6 +130,12 @@ re-plan the rest as new plan lines, tell the user.
   the slice's `Drift` section and in `ROADMAP.md`. The user picks.
 - **New scope appears.** `Parked` in the slice, or a new line in `ROADMAP.md`
   if it belongs to a later piece.
+- **The user corrects the same thing twice.** Offer, in one line, to turn the
+  correction into a check that fails when it happens again: a test or lint
+  rule first, then a hook, then `REVIEW.md`, then `CLAUDE.md` (the order is
+  the `review-change` skill's). On yes it is its own
+  step, and the new check is run against the offending code and seen failing
+  first; journal that as `Red proof`.
 
 ## Context health
 
@@ -136,6 +154,7 @@ and `/pair` cost nothing.
   and journal it as written by the agent.
 - **Dictation is verbatim.**
 - **Nothing is claimed without a run.** "That should work" is not evidence.
+  What was not run is said to be `not run`.
 - **Journal, then commit.** Commits happen on green, on the slice branch
   only. The only red commit is a checkpoint's `wip`, and it says so.
 - **Silence is drift.** A disagreement with the spec, an ADR, or the

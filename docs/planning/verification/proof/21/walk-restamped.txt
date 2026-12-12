@@ -1,0 +1,17 @@
+$ python3 cart.py total --code SAVE10 > a1-save10.txt
+Items: 1 x mug at 100.00
+SAVE10 applied
+Total: 90.00
+$ python3 cart.py total --code NOPE > a2-nope.txt
+Items: 1 x mug at 100.00
+That code isn't valid
+Total: 100.00
+$ python3 cart.py total --qty 2 > f1-order-total.txt
+Items: 2 x mug at 100.00
+Total: 200.00
+$ python3 docs/agents/checks/proof_check.py stamp <story>
+stamped docs/planning/discounts/proof/01-01.md: 2 files, 3 acceptance lines, commit 46d6fb7+dirty, base 46d6fb7
+exit code: 0
+$ python3 docs/agents/checks/proof_check.py
+checked 1 stories, 1 covered, 1 not run rows, 0 failures
+exit code: 0

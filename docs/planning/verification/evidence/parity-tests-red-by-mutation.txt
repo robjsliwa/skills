@@ -1,0 +1,6 @@
+RED  [a copy drifts] Parity.test_SharedHelpers_InBothScripts_AreIdentical
+      AssertionError: '# --[1694 chars]ult).strip("/")\n\n\ndef id_key(sid):\n    """[3972 chars]\n\n' != '# --[1694 chars]ult).rstrip("/")\n\n\ndef id_key(
+RED  [baseline compares strings] Parity.test_Baseline_SameProfile_SameCoverageInBothScripts
+      AssertionError: Lists differ: [('bi[47 chars]ne', False), ('shop/02-04', 'done', True), ('s[95 chars]rue)] != [('bi[47 chars]ne', True), ('shop/02-04'
+
+all mutations caught

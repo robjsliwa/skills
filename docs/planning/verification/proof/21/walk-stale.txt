@@ -1,0 +1,4 @@
+$ python3 docs/agents/checks/proof_check.py
+FAIL 01-01: stale since 46d6fb7+dirty: cart.py changed (2e4b190b75 -> 479fc98154)
+checked 1 stories, 1 covered, 1 not run rows, 1 failures
+exit code: 1

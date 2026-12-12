@@ -1,0 +1,4 @@
+$ proof_check.py   (a slice with a row a person performed, a tracker story, a story with no tasks, two done stories before Since: shop/01-03)
+checked 5 stories, 3 covered, 1 tracker records, 0 not run rows, 0 failures
+exit 0
+under two seconds: yes

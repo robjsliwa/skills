@@ -1,0 +1,12 @@
+FAIL: test_Stamp_BaseFlagNamingTheSameCommitAnotherWay_LeavesTheLineAndItsCommentAlone (tests.test_proof_check.ReviewRoundThree.test_Stamp_BaseFlagNamingTheSameCommitAnotherWay_LeavesTheLineAndItsCommentAlone)
+FAIL: test_Stamp_BaseFlagOnASliceWithAnotherBase_RefusesAndLeavesTheSliceAlone (tests.test_proof_check.ReviewRoundThree.test_Stamp_BaseFlagOnASliceWithAnotherBase_RefusesAndLeavesTheSliceAlone)
+FAIL: test_Stamp_StoryBaseSpelledAnotherWay_LineLeftAlone (tests.test_proof_check.ReviewRoundThree.test_Stamp_StoryBaseSpelledAnotherWay_LineLeftAlone)
+FAIL: test_Stamp_StoryWithoutABaseLine_GainsTheBaseTheStampFellBackTo (tests.test_proof_check.ReviewRoundThree.test_Stamp_StoryWithoutABaseLine_GainsTheBaseTheStampFellBackTo)
+Ran 10 tests in 2.055s
+FAILED (failures=4)
+
+SliceWithoutABase passed on first run; seen failing by mutation:
+RED  [a slice never gains a base] ReviewRoundThree.test_Stamp_SliceWithoutABase_GainsTheOneUsed
+      AssertionError: '\nbase: 4c6155d\n' not found in '---\nslice: 0001\ntitle: Invoice totals\nstatus: building\npr:\nproof: ../proof/0001.md\n---\n\n# 00
+
+all mutations caught

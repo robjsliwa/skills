@@ -1,0 +1,44 @@
+...............................................................FFFF
+======================================================================
+FAIL: test_Check_TrackerRecordWithSavedStory_UsesItsAcceptance (tests.test_proof_check.TrackerAndPerformedBy.test_Check_TrackerRecordWithSavedStory_UsesItsAcceptance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 444, in test_Check_TrackerRecordWithSavedStory_UsesItsAcceptance
+    self.assertPasses(self.repo.proof_check(),
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: 'checked 1 stories, 1 covered, 1 tracker records, 0 not run rows, 0 failures' not found in 'checked 0 stories, 0 covered, 0 not run rows, 0 failures\n'
+
+======================================================================
+FAIL: test_Check_TrackerRecordWithoutSavedStory_Fails (tests.test_proof_check.TrackerAndPerformedBy.test_Check_TrackerRecordWithoutSavedStory_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 453, in test_Check_TrackerRecordWithoutSavedStory_Fails
+    self.assertFails(self.repo.proof_check(), "FAIL 142: no saved story (expected docs/planning/shop/proof/142/story.md)")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : checked 0 stories, 0 covered, 0 not run rows, 0 failures
+
+
+======================================================================
+FAIL: test_Stamp_AcceptanceFrom_CopiesStoryMd (tests.test_proof_check.TrackerAndPerformedBy.test_Stamp_AcceptanceFrom_CopiesStoryMd)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 463, in test_Stamp_AcceptanceFrom_CopiesStoryMd
+    self.assertEqual(code, 0, out)
+AssertionError: 2 != 0 : cannot run: no story or slice matches 'shop/142' (give a path, or <slug>/<id>)
+
+
+======================================================================
+FAIL: test_Stamp_TrackerStoryAgain_ReusesSavedStory (tests.test_proof_check.TrackerAndPerformedBy.test_Stamp_TrackerStoryAgain_ReusesSavedStory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_proof_check.py", line 476, in test_Stamp_TrackerStoryAgain_ReusesSavedStory
+    self.assertEqual(code, 0, out)
+AssertionError: 2 != 0 : cannot run: no story or slice matches 'shop/142' (give a path, or <slug>/<id>)
+
+
+----------------------------------------------------------------------
+Ran 67 tests in 8.031s
+
+FAILED (failures=4)

@@ -1,0 +1,9 @@
+$ python3 docs/agents/checks/feature_map_check.py && python3 docs/agents/checks/proof_check.py
+checked 3 features, 2 stories covered, 0 failures
+checked 4 stories, 2 covered, 0 not run rows, 0 failures
+exit code: 0
+--- separately
+checked 3 features, 2 stories covered, 0 failures
+feature_map_check exit: 0
+checked 4 stories, 2 covered, 0 not run rows, 0 failures
+proof_check exit: 0

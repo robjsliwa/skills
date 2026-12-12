@@ -1,0 +1,71 @@
+Title: feat(cart): a discount code takes its percentage off the total
+
+## Why
+
+Maya has a SAVE10 voucher for the mug shop. She wants the total to drop when she uses it, and a clear message when she mistypes it (R1).
+
+Story: `docs/planning/discounts/stories/01-01-shopper-applies-a-discount-code.md`
+
+## Summary
+
+```mermaid
+%% unvalidated
+flowchart LR
+  subgraph before["Before"]
+    b1(["Shopper runs total"]) --> b2["Total = price x quantity"] --> b3(["Total: 100.00"])
+  end
+  subgraph after["After"]
+    a1(["Shopper runs total --code"]) --> a2{"Code known?"}
+    a2 -->|"yes, SAVE10"| a3["Print 'SAVE10 applied'"]:::changed --> a4["Total = price x quantity less 10 percent"]:::changed --> a5(["Total: 90.00"])
+    a2 -->|"no, e.g. NOPE"| a6["Print 'That code isn't valid'"]:::changed --> a7["Total = price x quantity"] --> a8(["Total: 100.00"])
+    a2 -->|"no code given"| a7
+  end
+  classDef changed fill:#ffe9a8,stroke:#b8860b
+```
+
+The total rule gains one decision: a known code takes its percentage off the whole order and says so; an unknown code changes nothing and says so.
+
+## What changed
+
+| Concern | What | Why | How |
+|---|---|---|---|
+| Discounted total | `total(qty, code)` takes a known code's percentage off the whole order; an unknown code is ignored | acceptance lines 1 and 2 | `CODES = {"SAVE10": 10}`, looked up with a default of 0 (`cart.py`) |
+| Messages | `main` prints `<CODE> applied` or `That code isn't valid` between the Items and Total lines | Maya needs to know a mistyped code did nothing | new `--code` argument; `main` branches on `opts.code in CODES` (`cart.py`) |
+| The printed total uses the code | `main` passes the code to `total` | Verification printed `SAVE10 applied` then `Total: 100.00` while 7 tests were green | `total(opts.qty, opts.code)`, pinned by `Main_ValidCode_PrintsDiscountedTotal` (`tests/test_cart.py`) |
+| Feature map | new `discount-code` feature file and index row; `order-total` lists the discounted outcomes | the story changed what a shopper sees | `docs/features/discount-code.md`, `docs/features/README.md`, `docs/features/order-total.md` |
+
+## Rationale journal
+
+Nothing is committed yet, so no entry maps to a commit; all of it is in the working tree on base 46d6fb7.
+
+1. **Plan change: unknown-code test passed on its first run** (T1). After test 1 only SAVE10 was special-cased, so an unknown code already fell through. Kept the test because it pins acceptance line 2; saw it fail under a one-line mutation (`AssertionError: 90.0 != 100.0`). Considered skipping it as redundant.
+2. **T1: Codes and the discounted total.** First green was a hard-coded 90.00; the two-mug test (`AssertionError: 90.0 != 180.0`) forced the `CODES` dict. Considered raising on an unknown code; the Design says ignore it.
+3. **T2: The applied and not-valid messages.** The `--code` argument arrived here: T1's Design names it but no T1 test asks for it. First run failed with argparse `SystemExit: 2` (wrong reason), so the argument went in before the real red. Considered printing the message after the Total line.
+4. **Plan change: main did not pass the code to total.** Dead end caught by the story's Verification: `SAVE10 applied` then `Total: 100.00` with all 7 tests green. Added `Main_ValidCode_PrintsDiscountedTotal`, red `'Total: 100.00' != 'Total: 90.00'`, then green. Considered folding the assertion into the applied test (two ideas in one test).
+5. **Self-review.** No sub-agent; the diff was re-read from disk. Nothing found. `--code ""` prints no message; judged not a bug for this story.
+
+Full journal: the story file above.
+
+## Testing
+
+Copied from the proof record (`docs/planning/discounts/proof/01-01.md`), one row per record row. `not run` rows stay, with their reason.
+
+| # | Acceptance | Check performed | Expected | Observed |
+|---|---|---|---|---|
+| A1 | Using the code SAVE10 on one mug shows "SAVE10 applied" and a total of 90.00. (R1) | `python3 cart.py total --code SAVE10` | `SAVE10 applied Total: 90.00` | `SAVE10 applied Total: 90.00` |
+| A2 | Using a code that does not exist shows "That code isn't valid" and leaves the total at 100.00. (R1) | `python3 cart.py total --code NOPE` | `That code isn't valid Total: 100.00` | `That code isn't valid Total: 100.00` |
+| A3 | A shopper on the hosted demo at shop.example.com sees the same discounted total. (R1) | Apply SAVE10 to one mug on the hosted demo at shop.example.com | `Total: 90.00` | not run: the hosted demo at shop.example.com cannot be reached from here. Step: open shop.example.com, put one mug in the cart, apply the code SAVE10, expect "SAVE10 applied" and the total 90.00 |
+| F1 | (neighbouring feature, no acceptance line) | order-total, How to see it: `python3 cart.py total --qty 2` | `Total: 200.00` | `Total: 200.00` |
+
+- Proof stamped on 46d6fb7+dirty (the change is uncommitted). `proof_check.py`: `checked 1 stories, 1 covered, 1 not run rows, 0 failures`.
+- Full check: `python3 -m unittest discover -s tests`: `Ran 8 tests`, `OK`, on the same working tree.
+- **Would not catch:** The hosted demo at shop.example.com (A3 is not run): a deploy that lags this code or carries other codes. Codes typed in another case (`save10`), an empty `--code ""`, and quantities other than 1 and 2. Also the trailing comment line appended to `cart.py` as a review fix: no row exercises it beyond the re-performed runs.
+
+## Risk
+
+**Door:** two-way. No data is written, no migration; `total` gains an optional argument and the CLI an optional flag, so existing calls behave as before.
+**Blast radius:** small. A shopper using `--code` would see a wrong total or message on the command line; shoppers without a code see no change (F1).
+
+## How to revert
+
+Nothing is committed or merged yet: `git checkout 46d6fb7 -- cart.py tests/test_cart.py docs/features` and delete `docs/features/discount-code.md` and `docs/planning/discounts/proof/`. Once merged, `git revert <merge sha>`; a revert undoes everything, there is no data or flag left behind. The hosted demo at shop.example.com would need its own redeploy, which this PR does not touch.

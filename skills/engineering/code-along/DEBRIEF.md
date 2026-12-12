@@ -12,6 +12,7 @@ time, not a grading pass.
 - 2. Ask
 - 3. Recall
 - 4. Decide the outcome
+- Proof for a done outcome
 - 5. Record
 - 6. Next
 - Learning records
@@ -102,6 +103,29 @@ another.
 | **Partial** | some criteria unmet, and the rest of the story still makes sense | story stays `in-lesson`; the remainder becomes the next lesson part, or a new story `NN-MM+1` when it is a separable slice (with the user's approval, inserted in dependency order and added to `phases.md`) |
 | **Pivot** | the user, or what the code revealed, says the plan is wrong | a `Drift` note in `phases.md`; stop and route (below) |
 
+### Proof for a done outcome
+
+A story is not `done` on the tests alone. Before writing `Status: done` (as-is
+or with changes), record proof of **the code the person wrote**, following the
+`prove` skill. The reference solution gets no proof record: it was checked in
+its worktree (VERIFY.md) and is never merged.
+
+1. Stamp the record with the lesson's base:
+   `proof_check.py stamp <story> --base <base SHA from the lesson>`.
+2. For each acceptance line, perform the check you can from here, against
+   their working tree, and save the output. You run and observe; you do not
+   edit their files.
+3. A check the person ran themselves, in their editor, browser, or device,
+   reads `performed by <name>: <what they reported>`. Ask them what they saw;
+   do not fill it in for them. A check nobody ran reads `not run: <reason>`.
+4. If a row's observed value differs from what the story expected, that is a
+   **bug** or **missing** in the terms of step 1: show them the evidence and
+   let them fix it. The outcome waits.
+5. Update the feature file for each feature the story names (the
+   `feature-map` skill), from what they actually built, including their
+   divergences, and set its status from the proof.
+6. Run both checks. Only on exit 0 does the story become `done`.
+
 ### The `As built` section
 
 Append to the story, above `## Verification`:
@@ -146,6 +170,7 @@ a plan you both believe is stale.
   `status: debriefed`.
 - **The story:** status and `As built` per the outcome, and a tick on every task
   whose steps the user completed and whose Verify passes.
+- **The proof record and the feature files**, for a done outcome, as above.
 - **`phases.md`:** `Drift` notes only when the outcome calls for them.
 - **Learning records:** per the next section.
 - **`NOTES.md`:** any preference the user voiced ("less explanation of Go
@@ -219,6 +244,8 @@ Appended to the end of the lesson file:
 - <kind> · <what> · <why, per the user>
 
 **Recall:** <questions asked, one line each: held / corrected>
+
+**Proof:** <the record's path; rows performed by the agent, by the user, not run>
 
 **Carried forward:** <story amendments, Drift notes, open items, or "none">
 

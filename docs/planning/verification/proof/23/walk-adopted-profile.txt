@@ -1,0 +1,31 @@
+# Agent profile
+
+## Tracker
+Kind: local
+Notes: files under docs/planning
+Labels: ready-for-agent, in-progress, done
+
+## Docs
+Planning: docs/planning
+ADRs: docs/adr
+Pairing: docs/pairing
+Features: docs/features
+
+## Commands
+Fast tests: python3 -m unittest discover -s tests
+Full check: python3 -m unittest discover -s tests
+Run the app: python3 cart.py total
+
+## Diagrams
+Validate: off
+Viewer port: 4178
+
+## Review
+Security: auto
+Depth: auto
+
+## Proof
+Since: shop/02-01
+Exempt:
+Check: python3 docs/agents/checks/feature_map_check.py && python3 docs/agents/checks/proof_check.py
+CLI: the command and the asserted line of its output

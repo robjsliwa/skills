@@ -25,6 +25,12 @@ interview (align, short)  →  story (one, with design in its tasks)  →  tdd o
 
 ## 1. Align, briefly
 
+If the change is described in the user's words for part of the product ("the
+discount box," "that sidebar thing"), look it up first, as the `feature-map`
+skill says: read the feature index, name the matching feature back with where
+it lives, and open its file. No match: say so and ask. Never guess which part
+is meant.
+
 Run `interview` with the subject **align**, scoped to this one change. Explore
 the code and `GLOSSARY.md`, `CONTEXT.md`, and `docs/adr/` first; ask only what
 they do not answer. Usually three to six questions: who notices this change,
@@ -66,7 +72,9 @@ Write one story (two at most) with the `story` skill, in its
 `FORMAT.md`. The light path has no design doc, so each
 task's Design section carries the mechanism: the interface or function
 signature, any data shape, the algorithm steps if a reader could get them wrong,
-and a short sketch of the core. Draw the Picture with `visualize`.
+and a short sketch of the core. Draw the Picture with `visualize`. Fill the
+`**Features:**` line with the feature slugs from step 1, or the slug of the
+feature this change creates.
 
 Run the critic from the `story` skill. Show the user the story's title, Demo,
 and task titles in a few lines, and ask if it is the change they meant. Iterate
@@ -81,7 +89,8 @@ Publish per `docs/agents/profile.md`: on a tracker, one issue; otherwise
 Ask which hands write it, recommending from history: if
 `docs/code-along/NOTES.md` exists the user has coded along here before.
 
-- **`tdd`**: the agent builds it task by task and performs the Demo.
+- **`tdd`**: the agent builds it task by task, performs the Demo, and leaves a
+  proof record of what it saw (the `prove` skill).
 - **`code-along`**: the user builds it from a lesson, then debriefs.
 
 It is safe to clear context first; the story file has everything. After the

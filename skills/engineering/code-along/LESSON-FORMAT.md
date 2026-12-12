@@ -38,6 +38,11 @@ Then why it comes now (what earlier lessons set up, what later ones need from
 this one) and the requirement ids it serves. Include the story's Picture so the
 user sees the change a person will notice before the code that makes it.
 
+Name the features the story's `**Features:**` line lists and link each
+feature file (`docs/features/<slug>.md`, the `feature-map` skill), so the user
+knows where this story sits in the product and can open the steps that show
+it working today. A feature the story creates has no file yet; say so.
+
 ## Where it sits
 
 A Mermaid diagram of the components this slice touches, drawn from the real

@@ -1,0 +1,4 @@
+45:UI: a value read from the rendered page (text, an element's state), with the app running; screenshots support it
+46:API: the status line and the asserted field of the response, from curl or the repo's client
+48:Job: the log line the job wrote, or the row it changed, read back after it ran
+49:Library: an example script or REPL line that prints the asserted value

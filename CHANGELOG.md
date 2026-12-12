@@ -2,14 +2,61 @@
 
 ## Unreleased
 
+Proving it works: green tests are not proof. See the README section of that
+name, and ADR 0006.
+
 ### Added
 
+- `feature-map`, a kernel skill: a list of every feature from the user's side
+  (`docs/features/`), one file per feature with where it lives, the labels,
+  the code behind it, what the user sees, and numbered steps to see it
+  working. `start`, `light`, `diagnose`, and `tdd` name the matching feature
+  before touching code when a request is in the user's words, and ask when
+  nothing matches.
+- `prove`, a kernel skill: a proof record beside each story or slice, one row
+  per acceptance line with the check, expected, observed, and the saved
+  output. `not run: <reason>` and `performed by <name>` are valid rows.
+- Two check scripts, Python 3 standard library only. `proof_check.py` stamps
+  a record with the commit and the content hash of every file the story
+  changed, and fails on a missing row, a missing output, a value that
+  disagrees, or code that changed after the evidence. `feature_map_check.py`
+  fails on a broken map or a story with no `Features:` line, and `touching`
+  names the features a changed file belongs to.
+- Red proof: `diagnose` and `tdd` run a regression test, or any check made
+  from a correction, against the code without the fix and journal the failing
+  output before the fix is restored.
+- Adoption at phase N: re-running `/repo-setup` after upgrading sets a
+  baseline at the first story not yet done, copies the check scripts to
+  `docs/agents/checks/`, backfills an unverified feature map from done
+  stories, and leaves done stories untouched.
+- The profile gains `Docs / Features`, a `## Proof` section (baseline,
+  evidence per kind of change, the check command), and an optional `## Doors`
+  list of one-way actions. On Claude Code, `repo-setup` offers a project-level
+  `verify` skill and ask or deny rules for the doors. No kernel skill is named
+  `verify`.
+- Stories gain `**Features:**`, `**Base:**`, and `**Proof:**` header lines;
+  pairing slices gain `features:` and `proof:`.
 - `test-along` writes a test guide for one story from its PR or branch, so an
   independent developer can verify the change themselves. Works in any repo
   and stack.
 
 ### Changed
 
+- A story is `done` when its proof record passes the check, not when the
+  tests are green. `tdd` updates the feature map and records proof at
+  "Perform the Demo"; when a row disagrees while tests pass, it writes the
+  missing test first. `pairing` does the same at the end of a slice, and
+  `code-along` proves the code the person wrote at the debrief.
+- `review-change`: Spec performs the proof's checks again and reports where
+  it sees something else; Decisions reports a user-visible change with no
+  feature map change; the smell baseline gains a test that cannot fail and a
+  comment that explains away a shortcut. "A repeated finding becomes a rule"
+  moved here from `pair-ship`, so every mode gets it, with a lint rule or
+  test preferred over a hook, `REVIEW.md`, then `CLAUDE.md`.
+- `pr` builds the `Testing` section from the proof record and keeps `not run`
+  rows. `pair-ship` runs both check scripts before review.
+- `elaborate-current-phase` reads the feature map when deriving the next
+  phase, and performs every feature's "How to see it" before closing one.
 - `professor` lectures teach concepts instead of touring the project. Each new
   concept gets its need, a plain-words definition, an example, and a near
   miss. The lesson plan lists every term the lecture will say, with at most

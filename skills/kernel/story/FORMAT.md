@@ -16,6 +16,7 @@ The slug comes from the title, so it reads like the title: `02-04-visitor-follow
 **Phase:** <n, name> or none
 **Blocked by:** <story ids and titles> or none
 **Serves:** R3, R7
+**Features:** <feature slugs from the feature map>, or none (<reason>)
 
 ## Scenario
 
@@ -84,7 +85,9 @@ files it creates or touches. Mark a decision the design doc did not make with
 
 `ready` → `in-progress` (tdd) or `in-lesson` (code-along) → `done`. A task is
 done when its checkbox is ticked, which `tdd` does when the task's tests and
-Verify pass.
+Verify pass. A story is `done` only when its proof record passes the `prove`
+skill's check: every acceptance line has a row saying what was observed, or
+why the check was not run.
 
 ## Field notes
 
@@ -103,6 +106,19 @@ Verify pass.
   several components. Follow `visualize` for the drawing rules.
 - **Acceptance.** "Opening a short link in a browser lands on the original
   page." Not "the handler returns 302." The 302 belongs in a task's Verify.
+  Each line gets one row in the story's proof record, so write lines someone
+  can observe.
+- **Features.** The slugs of the features this story changes or creates, from
+  the feature map (the `feature-map` skill's `FORMAT.md`): `short-links,
+  link-not-found`. A feature with no file yet is fine while the story is
+  `ready`; the builder creates it. A story with nothing a user can see, such
+  as a spike, writes `none (<reason>)`.
+- **Base** and **Proof.** Two header lines the builders add, never the story
+  writer. `**Base:** <sha>` is written when the story goes `in-progress`
+  (`git rev-parse --short HEAD`), so the proof stamp knows which files the
+  story changed. `**Proof:** ../proof/NN-MM.md` is added by the `prove`
+  skill's stamp. The proof record is a file beside the story, never a section
+  inside it.
 - **Tasks.** The walking skeleton story's T1 usually fixes the contract: the
   interface, the schema, the route table. Later tasks and later stories build
   behind it.
@@ -122,6 +138,7 @@ Verify pass.
 **Phase:** 2, sharing links
 **Blocked by:** 02-01 Owner creates a short link
 **Serves:** R4, R9
+**Features:** short-links
 
 ## Scenario
 

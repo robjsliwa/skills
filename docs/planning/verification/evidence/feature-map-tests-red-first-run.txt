@@ -1,0 +1,379 @@
+FFFFFFFFFFFFFFFF/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py:81: ResourceWarning: unclosed file <_io.TextIOWrapper name='/private/var/folders/k_/1f3p4mmx47z6482js29y0n5h0000gn/T/skills-test-dacw3zlx/docs/features/discount-box.md' mode='r' encoding='UTF-8'>
+  text = open(path).read().replace("# Discount box\n", "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py:82: ResourceWarning: unclosed file <_io.TextIOWrapper name='/private/var/folders/k_/1f3p4mmx47z6482js29y0n5h0000gn/T/skills-test-dacw3zlx/docs/features/discount-box.md' mode='w' encoding='UTF-8'>
+  open(path, "w").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+FFFFFFFFFFFFFFFFFFFFFF
+======================================================================
+FAIL: test_Check_BadStatusLine_Fails (tests.test_feature_map_check.MapStructure.test_Check_BadStatusLine_Fails) (status='verified')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 66, in test_Check_BadStatusLine_Fails
+    self.assertFails(self.repo.map_check(), "FAIL discount-box: bad status line")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_BadStatusLine_Fails (tests.test_feature_map_check.MapStructure.test_Check_BadStatusLine_Fails) (status='verified yesterday')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 66, in test_Check_BadStatusLine_Fails
+    self.assertFails(self.repo.map_check(), "FAIL discount-box: bad status line")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_BadStatusLine_Fails (tests.test_feature_map_check.MapStructure.test_Check_BadStatusLine_Fails) (status='unverified')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 66, in test_Check_BadStatusLine_Fails
+    self.assertFails(self.repo.map_check(), "FAIL discount-box: bad status line")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_BadStatusLine_Fails (tests.test_feature_map_check.MapStructure.test_Check_BadStatusLine_Fails) (status='works')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 66, in test_Check_BadStatusLine_Fails
+    self.assertFails(self.repo.map_check(), "FAIL discount-box: bad status line")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_CustomFeaturesPath_Honoured (tests.test_feature_map_check.MapStructure.test_Check_CustomFeaturesPath_Honoured)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 89, in test_Check_CustomFeaturesPath_Honoured
+    self.assertFails(self.repo.map_check(), 'FAIL index: "Gone" points at a missing file: gone.md')
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_EachMissingSection_Fails (tests.test_feature_map_check.MapStructure.test_Check_EachMissingSection_Fails) (missing='Where')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 54, in test_Check_EachMissingSection_Fails
+    self.assertFails(self.repo.map_check(), f'FAIL discount-box: missing section "{missing}"')
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_EachMissingSection_Fails (tests.test_feature_map_check.MapStructure.test_Check_EachMissingSection_Fails) (missing='Code')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 54, in test_Check_EachMissingSection_Fails
+    self.assertFails(self.repo.map_check(), f'FAIL discount-box: missing section "{missing}"')
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_EachMissingSection_Fails (tests.test_feature_map_check.MapStructure.test_Check_EachMissingSection_Fails) (missing='Setup')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 54, in test_Check_EachMissingSection_Fails
+    self.assertFails(self.repo.map_check(), f'FAIL discount-box: missing section "{missing}"')
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_EachMissingSection_Fails (tests.test_feature_map_check.MapStructure.test_Check_EachMissingSection_Fails) (missing='What the user sees')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 54, in test_Check_EachMissingSection_Fails
+    self.assertFails(self.repo.map_check(), f'FAIL discount-box: missing section "{missing}"')
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_EachMissingSection_Fails (tests.test_feature_map_check.MapStructure.test_Check_EachMissingSection_Fails) (missing='How to see it')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 54, in test_Check_EachMissingSection_Fails
+    self.assertFails(self.repo.map_check(), f'FAIL discount-box: missing section "{missing}"')
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_FeatureFileNotInIndex_Fails (tests.test_feature_map_check.MapStructure.test_Check_FeatureFileNotInIndex_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 41, in test_Check_FeatureFileNotInIndex_Fails
+    self.assertFails(self.repo.map_check(), "FAIL order-total: not in the index")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_FeatureFilesWithoutIndex_Fails (tests.test_feature_map_check.MapStructure.test_Check_FeatureFilesWithoutIndex_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 46, in test_Check_FeatureFilesWithoutIndex_Fails
+    self.assertFails(self.repo.map_check(), "FAIL index: docs/features/README.md is missing")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_GoodMap_Exits0 (tests.test_feature_map_check.MapStructure.test_Check_GoodMap_Exits0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 31, in test_Check_GoodMap_Exits0
+    self.assertPasses(self.repo.map_check(), "checked 1 features, 0 stories covered, 0 failures")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: 'checked 1 features, 0 stories covered, 0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_HowToSeeItWithoutNumberedStep_Fails (tests.test_feature_map_check.MapStructure.test_Check_HowToSeeItWithoutNumberedStep_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 76, in test_Check_HowToSeeItWithoutNumberedStep_Fails
+    self.assertFails(self.repo.map_check(), "FAIL discount-box: How to see it has no numbered step")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_IndexRowToMissingFile_Fails (tests.test_feature_map_check.MapStructure.test_Check_IndexRowToMissingFile_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 36, in test_Check_IndexRowToMissingFile_Fails
+    self.assertFails(self.repo.map_check(), 'FAIL index: "Order total" points at a missing file: order-total.md')
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_NoSince_PrintsNoticeAndExits0 (tests.test_feature_map_check.MapStructure.test_Check_NoSince_PrintsNoticeAndExits0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 27, in test_Check_NoSince_PrintsNoticeAndExits0
+    self.assertIn("feature map not adopted", out)
+AssertionError: 'feature map not adopted' not found in ''
+
+======================================================================
+FAIL: test_Check_NoTitle_Fails (tests.test_feature_map_check.MapStructure.test_Check_NoTitle_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 83, in test_Check_NoTitle_Fails
+    self.assertFails(self.repo.map_check(), "FAIL discount-box: no title")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_NotGitRepo_StillRuns (tests.test_feature_map_check.MapStructure.test_Check_NotGitRepo_StillRuns)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 93, in test_Check_NotGitRepo_StillRuns
+    self.assertPasses(self.repo.map_check())
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_SectionsOutOfOrder_Fails (tests.test_feature_map_check.MapStructure.test_Check_SectionsOutOfOrder_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 59, in test_Check_SectionsOutOfOrder_Fails
+    self.assertFails(self.repo.map_check(), "FAIL discount-box: sections out of order")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_UnverifiedWithReason_Passes (tests.test_feature_map_check.MapStructure.test_Check_UnverifiedWithReason_Passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 71, in test_Check_UnverifiedWithReason_Passes
+    self.assertPasses(self.repo.map_check())
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_OutsideGit_StillRuns (tests.test_feature_map_check.NoGit.test_Check_OutsideGit_StillRuns)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 208, in test_Check_OutsideGit_StillRuns
+    self.assertPasses(self.repo.map_check())
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_200Stories_UnderTwoSeconds (tests.test_feature_map_check.StoriesAndTheMap.test_Check_200Stories_UnderTwoSeconds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 166, in test_Check_200Stories_UnderTwoSeconds
+    self.assertIn("200 stories covered", out)
+AssertionError: '200 stories covered' not found in ''
+
+======================================================================
+FAIL: test_Check_BuildingSliceNamingMissingFeature_Passes (tests.test_feature_map_check.StoriesAndTheMap.test_Check_BuildingSliceNamingMissingFeature_Passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 151, in test_Check_BuildingSliceNamingMissingFeature_Passes
+    self.assertPasses(self.repo.map_check())
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_CoveredStoryWithoutFeaturesLine_Fails (tests.test_feature_map_check.StoriesAndTheMap.test_Check_CoveredStoryWithoutFeaturesLine_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 100, in test_Check_CoveredStoryWithoutFeaturesLine_Fails
+    self.assertFails(self.repo.map_check(), "FAIL 01-01: no Features line")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_ExemptStory_Ignored (tests.test_feature_map_check.StoriesAndTheMap.test_Check_ExemptStory_Ignored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 136, in test_Check_ExemptStory_Ignored
+    self.assertPasses(self.repo.map_check(), "0 stories covered")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '0 stories covered' not found in ''
+
+======================================================================
+FAIL: test_Check_FeaturesNoneWithReason_Passes (tests.test_feature_map_check.StoriesAndTheMap.test_Check_FeaturesNoneWithReason_Passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 120, in test_Check_FeaturesNoneWithReason_Passes
+    self.assertPasses(self.repo.map_check())
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_FeaturesNoneWithoutReason_Fails (tests.test_feature_map_check.StoriesAndTheMap.test_Check_FeaturesNoneWithoutReason_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 125, in test_Check_FeaturesNoneWithoutReason_Fails
+    self.assertFails(self.repo.map_check(), "FAIL 01-01: Features none needs a reason")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_NonReadyStoryNamingMissingFeature_Fails (tests.test_feature_map_check.StoriesAndTheMap.test_Check_NonReadyStoryNamingMissingFeature_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 110, in test_Check_NonReadyStoryNamingMissingFeature_Fails
+    self.assertFails(self.repo.map_check(), "FAIL 01-01: names a missing feature: gift-cards")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_ReadyStoryNamingMissingFeature_Passes (tests.test_feature_map_check.StoriesAndTheMap.test_Check_ReadyStoryNamingMissingFeature_Passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 115, in test_Check_ReadyStoryNamingMissingFeature_Passes
+    self.assertPasses(self.repo.map_check())
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_ShippingSliceNamingMissingFeature_Fails (tests.test_feature_map_check.StoriesAndTheMap.test_Check_ShippingSliceNamingMissingFeature_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 156, in test_Check_ShippingSliceNamingMissingFeature_Fails
+    self.assertFails(self.repo.map_check(), "FAIL 0001: names a missing feature: gift-cards")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_SliceNamingItsFeature_Passes (tests.test_feature_map_check.StoriesAndTheMap.test_Check_SliceNamingItsFeature_Passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 146, in test_Check_SliceNamingItsFeature_Passes
+    self.assertPasses(self.repo.map_check())
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '0 failures' not found in ''
+
+======================================================================
+FAIL: test_Check_SliceWithoutFeaturesKey_Fails (tests.test_feature_map_check.StoriesAndTheMap.test_Check_SliceWithoutFeaturesKey_Fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 141, in test_Check_SliceWithoutFeaturesKey_Fails
+    self.assertFails(self.repo.map_check(), "FAIL 0001: no Features line")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 204, in assertFails
+    self.assertEqual(code, 1, out)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_Check_StoryBeforeBaseline_Ignored (tests.test_feature_map_check.StoriesAndTheMap.test_Check_StoryBeforeBaseline_Ignored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 131, in test_Check_StoryBeforeBaseline_Ignored
+    self.assertPasses(self.repo.map_check(), "1 stories covered")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: '1 stories covered' not found in ''
+
+======================================================================
+FAIL: test_Check_StoryNamingItsFeature_Passes (tests.test_feature_map_check.StoriesAndTheMap.test_Check_StoryNamingItsFeature_Passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 105, in test_Check_StoryNamingItsFeature_Passes
+    self.assertPasses(self.repo.map_check(), "checked 1 features, 1 stories covered, 0 failures")
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/helpers.py", line 210, in assertPasses
+    self.assertIn(needle, out)
+AssertionError: 'checked 1 features, 1 stories covered, 0 failures' not found in ''
+
+======================================================================
+FAIL: test_Touching_FileListedByAFeature_NamesIt (tests.test_feature_map_check.Touching.test_Touching_FileListedByAFeature_NamesIt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 181, in test_Touching_FileListedByAFeature_NamesIt
+    self.assertIn("discount-box", out)
+AssertionError: 'discount-box' not found in ''
+
+======================================================================
+FAIL: test_Touching_FileUnderAListedFolderOrGlob_NamesIt (tests.test_feature_map_check.Touching.test_Touching_FileUnderAListedFolderOrGlob_NamesIt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 186, in test_Touching_FileUnderAListedFolderOrGlob_NamesIt
+    self.assertIn("discount-box", out)
+AssertionError: 'discount-box' not found in ''
+
+======================================================================
+FAIL: test_Touching_NoFeatureListsTheFile_SaysSo (tests.test_feature_map_check.Touching.test_Touching_NoFeatureListsTheFile_SaysSo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 192, in test_Touching_NoFeatureListsTheFile_SaysSo
+    self.assertIn("no feature lists these files", out)
+AssertionError: 'no feature lists these files' not found in ''
+
+======================================================================
+FAIL: test_Touching_Record_ReadsItsFilesTable (tests.test_feature_map_check.Touching.test_Touching_Record_ReadsItsFilesTable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/robertsliwa/code/robjsliwa/skills/tests/test_feature_map_check.py", line 199, in test_Touching_Record_ReadsItsFilesTable
+    self.assertIn("order-total", out)
+AssertionError: 'order-total' not found in ''
+
+----------------------------------------------------------------------
+Ran 31 tests in 1.582s
+
+FAILED (failures=38)

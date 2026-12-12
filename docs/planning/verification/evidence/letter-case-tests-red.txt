@@ -1,0 +1,4 @@
+FAIL: test_Check_ProofLinkTypedInAnotherCase_StillCheckedForStaleness (tests.test_proof_check.LetterCase.test_Check_ProofLinkTypedInAnotherCase_StillCheckedForStaleness)
+AssertionError: 'stale since 9c41e07: web/cart.html changed' not found in 'FAIL shop/01-01: no saved acceptance lines (expected docs/planning/shop/proof/01-01/acceptance.md)\nchecked 2 stories, 2 covered, 1 tracker records, 0 not run rows, 1 failures\n'
+Ran 4 tests in 0.626s
+FAILED (failures=1)
