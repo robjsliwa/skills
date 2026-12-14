@@ -22,11 +22,13 @@ everything between sessions. Each session moves one **lesson** forward. A
 lesson is one idea and one project milestone, taught in three parts:
 
 1. **Lecture**: a deck of twelve to eighteen slides that teaches the
-   lesson's concepts: for each one, why it is needed, what it is in plain
-   words, an example, and what it is not. The canvas shows a picture that
-   builds one piece at a time; the transcript beneath says what a clear,
-   warm lecturer would say. The deck pauses on predict slides, where the
-   learner answers in chat before the reveal.
+   lesson's concepts along one progressive transformation spine: for each
+   concept, why it is needed, what it is and *why it works*, a concrete
+   example, and a near miss. The canvas shows a spatially structured picture
+   built one piece at a time; the transcript beside it says what a clear, warm
+   lecturer would say at the learner's real expertise level. Predict slides
+   pause before surprises or test unseen transfer with an inline
+   commit-before-reveal prompt (copied to chat for feedback).
 2. **Lab**: a page that builds the next slice of the course project in small
    steps, each with an exact action, a command, the output to expect, and why
    it works. Gotchas sit in collapsed boxes after the step that meets them.
@@ -157,12 +159,14 @@ the first lesson.
 
 3. **Plan.** Write `lessons/NNNN-<slug>/plan.md` per LESSON-PLAN.md, then run
    PEDAGOGY.md's plan checklist against it and fix what fails. The plan
-   decides everything the lecture and lab will contain, including what is
-   deferred and where it goes. Its concept inventory lists every term the
-   lecture will say; with more than three `new` concepts, split the lesson
-   and tell the learner why. Send the learner the plan's first three lines
-   (objective, hook, milestone) so they can redirect early, and carry on.
-   Done when every checklist item passes.
+   decides everything the lecture and lab will contain, including the
+   research-to-lecture carryover, the single evolving case across the lecture
+   (transformation spine), and what is deferred and where it goes. Its concept
+   inventory lists only terms beyond the learner's `"Knows well"` baseline
+   (`<= 3 new`, `<= 4 gloss + refresh`); with more than three `new` concepts,
+   split the lesson and tell the learner why. Send the learner the plan's first
+   three lines (objective, hook, milestone) so they can redirect early, and
+   carry on. Done when every checklist item passes.
 
 4. **Verify.** With the `fact-check` skill: inventory every claim the plan
    makes into `build/claims.json`, build and run the reference solution of the
@@ -170,13 +174,22 @@ the first lesson.
    `build/values.py`. A failed claim changes the plan, and a surprising one
    may become a challenge. Done when no claim is `pending` or `failed`.
 
-5. **Lecture.** With the `slides` skill, build `lecture.html` along
-   LECTURE.md's arc, in VOICE.md's voice, from the plan and the verified
-   values. Write the transcript of each concept segment first, as an
-   explanation that would stand without the project, then add the canvas.
-   Run its checker and look at every screenshot. Done when it prints
-   `Clean.`, every screenshot has been viewed after the last fix, and every
-   row of the concept inventory is handled as its status says.
+5. **Lecture.** Build the lecture in two explicit passes so prose and visuals
+   do not compete for attention while writing:
+   - *Pass A, script first (`build/lecture-script.md`):* Write the connected
+     whiteboard argument (about 1,200 to 1,800 words) plus a one-line visual
+     structure note per slide from `plan.md` and `research/`. Preserve the core
+     reasons, derivations, and distinctions from `research/`, walk one evolving
+     case across the segments, calibrate prose to `MISSION.md` (no dictionary
+     glosses of `"Knows well"` basics), and place every predict question
+     *before* the surprise or on an unseen case.
+   - *Pass B, storyboard and check (`lecture.html`):* With the `slides` skill,
+     compile the script and verified `build/` slots (`build/lecture.tpl.html` to
+     `assemble.py`) into `lecture.html` along LECTURE.md's arc, using spatially
+     structured SVGs (never prose-in-boxes) and inline commit-to-reveal predict
+     slides. Run `render_deck.py` and look at every screenshot. Done when it
+     prints `Clean.`, every screenshot has been viewed after the last fix, and
+     every row of the concept inventory is handled as its status says.
 
 6. **Lab.** Write `build/lab.tpl.html` from `assets/lab-template.html` per
    LAB.md, and assemble `lab.html` with `fact-check`'s `assemble.py
@@ -196,8 +209,9 @@ the first lesson.
    with the definitions the lecture used. In chat, in at
    most five lines: what the lesson is for, the path to `lecture.html` (open
    it in a browser; arrow keys step through; `h` shows the handout), that
-   predict slides are answered here in chat, and that the lab is ready at
-   `lab.html` for after. Then stop and wait for them.
+   predict slides include an inline commit box (with a one-click copy summary
+   at the end of the deck to paste here for feedback), and that the lab is
+   ready at `lab.html` for after. Then stop and wait for them.
 
 During the lecture and the lab, answer per OFFICE-HOURS.md. When they start
 the lab, set the status to `lab`.
@@ -253,10 +267,10 @@ plan's parking lot says which.
 - **The learner generates.** Every lecture has predict slides, one after the
   hook and one per concept; every lab ends
   in challenges and a teach-back. No multiple-choice quizzes.
-- **Start where they are.** Read the records. Skip what they have shown they
-  know; slow down where they stumbled. Say so in one line when you skip.
-  "Knows the field" is not "knows this term": a prerequisite today's idea
-  depends on gets a one-sentence reminder.
+- **Start where they are.** Read the records and `MISSION.md`. Skip what they
+  have shown they know, and treat `"Knows well"` vocabulary as native fluency
+  (never insert dictionary definitions for basics they use daily); slow down
+  where they stumbled or where a specific rule breaks expectations.
 - **The project is theirs.** The professor writes the lab, not the learner's
   code, unless `NOTES.md` says otherwise.
 - **Questions improve the course.** A good question asked in office hours

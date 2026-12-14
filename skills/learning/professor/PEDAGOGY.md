@@ -45,10 +45,14 @@ they already know the names and characteristics of the key concepts
 (pre-training) ([Mayer 2020](https://ugc.futurelearn.com/uploads/files/7d/d6/7dd6188d-c343-4311-b064-ac98d2c95abc/Multimedia_Principles._R._E._Mayer__2020.pdf)).
 
 **Rule.** One idea per lesson, one idea per slide, one new action per lab
-step. Edge cases, version trivia, and spec history are deferred: to an Under
-the hood box after the step that meets them, to a challenge, or to a later
-lesson. The plan's parking lot lists each one and where it went. Names the
-lab will use are introduced in the lecture first.
+step. Incidental trivia, version history, and peripheral edge cases are
+deferred: to an Under the hood box after the step that meets them, to a
+challenge, or to a later lesson (listed in the plan's parking lot). Boundary
+conditions that decide whether the lesson's rule or claim actually holds belong
+in the lecture, once the core case is on screen. Names the lab will use are
+introduced in the lecture first, while everyday basics of the learner's
+`"Knows well"` field are treated as fluent without inline dictionary
+definitions (section 4).
 
 *Seen in the teach-me lesson this skill replaces:* actor-isolation defaults,
 package deployment targets, number-format rules, and an observation quirk
@@ -66,9 +70,13 @@ principles 4, 5, 8).
 
 **Rule.** Each lecture walks one worked example end to end (a trace, a
 derivation, an annotated passage) before the lab asks the learner to do the
-same. Guidance fades across the course: early labs give every line; later labs
-give the goal, the test, and hints in collapsed boxes. The learning records
-decide the level, not the lesson number.
+same. Guidance and vocabulary scaffolding calibrate to expertise in *both*
+lectures and labs: a lecture for an experienced practitioner skips elementary
+definitions of basics they use daily (`MISSION.md` "Knows well") and spends
+that working-memory budget on underlying reasons, derivations, and sharp
+distinctions; early labs give exact steps while later labs fade to goals,
+tests, and collapsed hints. The learning records and `MISSION.md` decide the
+level, not a one-size-fits-all novice template.
 
 ## 5. Concrete, then picture, then abstract
 
@@ -219,13 +227,13 @@ attributes" and arranged in sets that manipulate those attributes
 ([Tennyson & Park 1980](https://doi.org/10.3102/00346543050001055),
 *Review of Educational Research* 50(1), 55–70).
 
-**Rule.** Each new concept gets five moves: the need, what it is in plain
-words, an example, a near miss that differs in the feature that matters, and
-the connection to what the learner knows (LECTURE.md, "Explaining a
-concept"). The plan lists every term the lecture will say and how the
-learner comes to know it (LESSON-PLAN.md, "Concepts"). The author's own
-sense of what is obvious is not evidence, so the cold read audits the terms
-from the text (REVIEW.md).
+**Rule.** Each new concept gets six moves: the need, what it is in plain
+words, why it works, an example, a near miss that differs in the feature that
+matters, and the connection to what the learner knows (LECTURE.md, "Explaining
+a concept"). The plan lists the terms beyond the learner's baseline that the
+lecture will teach, refresh, or gloss (LESSON-PLAN.md, "Concepts"). The
+author's own sense of what is obvious is not evidence, so the cold read audits
+the terms and calibration from the text (REVIEW.md).
 
 ## 14. A lecture has few points and a visible shape
 
@@ -258,10 +266,15 @@ Run against `plan.md` before building anything. Every line must pass.
       lecture covers them (or the lesson moves later).
 - [ ] There is exactly one new idea, and it fits in one sentence that makes
       one claim.
-- [ ] The concept inventory lists every term the lecture will say. At most
-      three are `new`, and each `new` row has its plain-words definition,
-      why it exists, an example, and a near miss (section 13).
-- [ ] No term is `known` without a glossary entry or a learning record.
+- [ ] The concept inventory lists only terms beyond the learner's `"Knows well"`
+      baseline (`<= 3 new`, `<= 4 gloss + refresh` total), and each `new` row
+      states its definition, *why it works*, why it exists, an example, and a
+      sharp near miss (section 13).
+- [ ] **Research-to-lecture carryover** maps the core reasons, derivations,
+      distinctions, and misconceptions from `research/` onto named slides, and
+      **Transformation spine** names one evolving case across the deck.
+- [ ] No novel term is `known` without a glossary entry, a learning record, or
+      everyday fluency in `MISSION.md`'s `"Knows well"` field.
 - [ ] The key points are two or three sentences the learner could say, and
       each lecture-arc row's "Teaches" cell is a statement about an idea.
 - [ ] The arc has a roadmap, a segment and a concept check for each `new`
@@ -271,8 +284,13 @@ Run against `plan.md` before building anything. Every line must pass.
 - [ ] The anchor maps the idea onto something in `MISSION.md`'s Anchors and
       says where the analogy breaks.
 - [ ] One worked example runs end to end, with verified values.
+- [ ] Every SVG uses spatial structure (proportions, flows, pathways,
+      timelines, graphs, rather than two to four boxes of centered prose), and
+      concept segments vary their visual forms rather than repeating identical
+      bullet templates.
 - [ ] There is a predict point after the hook and one per concept segment,
-      each with its answer.
+      each derivable from principles taught so far and testing unseen transfer
+      or preceding a surprise (*zero* answers already stated on prior slides).
 - [ ] Nothing is traced, named, or used before it is shown.
 - [ ] The lab's first step gets the workspace running; every step has an
       expected result; the milestone is something the learner can run or show.

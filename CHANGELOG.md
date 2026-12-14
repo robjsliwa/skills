@@ -69,6 +69,16 @@ name, and ADR 0006.
   and as owned once the learner uses it correctly.
 - `research` notes for teaching add key terms and what the idea is confused
   with. `slides` allows several transcript paragraphs per step.
+- `professor` calibrates lectures to `MISSION.md`'s `"Knows well"` baseline
+  (capping `gloss` + `refresh` at four rows and blocking condescending
+  definitions in the cold read), preserves underlying reasons and derivations
+  via a research-to-lecture carryover, threads concepts along one evolving case
+  (transformation spine), writes a standalone lecture script before building
+  slides, and blocks spoilered or unattemptable predict slides.
+- `slides` pairs the 16:9 canvas beside a full-height transcript column on
+  desktop (`>= 1120px`), top-aligns two-column slides, renders an inline
+  commit-before-reveal prediction scratchpad with an end-of-deck copy summary,
+  and checks presentation-mode transcript overflow and SVG prose stuffing.
 
 ## 3.1.0 (2026-10-31)
 

@@ -19,9 +19,10 @@ Mayer's multimedia principles say why that shape works: words and pictures
 beat words alone, corresponding words and pictures belong together on the
 screen, learner-paced segments beat one continuous stream, extraneous material
 hurts, and a conversational voice helps ([Mayer 2020](https://ugc.futurelearn.com/uploads/files/7d/d6/7dd6188d-c343-4311-b064-ac98d2c95abc/Multimedia_Principles._R._E._Mayer__2020.pdf)).
-A deck built here has a canvas that carries the picture and almost no prose,
-a transcript that carries the explanation, and steps that bring the two in
-together.
+A deck built here pairs a 16:9 canvas (carrying a spatially structured picture
+and almost no prose) beside a full-height transcript column on desktop (carrying
+the spoken explanation), with steps that bring the two in together and an
+inline commit-before-reveal scratchpad on predict slides.
 
 `<skill-dir>` is the folder this `SKILL.md` was loaded from.
 
@@ -76,9 +77,21 @@ together.
 ## Rules
 
 - **One idea per slide.** If the title needs "and," it is two slides.
-- **The canvas shows; the transcript tells.** At most about 30 words on a
-  canvas (the checker allows 32; 45 on a predict slide), not counting code, tables, and figure
-  labels. Full sentences, citations, and caveats go in the transcript.
+- **The canvas shows; the transcript tells.** At most 32 words of HTML on a
+  canvas (45 on a predict slide), and at most 48 words of concise labels inside
+  an `<svg>` (at most 12 words in any single non-`.hand` `<text>` node). Full
+  sentences, citations, and caveats go in the transcript; never bypass the
+  canvas word limit by stuffing prose paragraphs into `<svg><text>`.
+- **Visual structure (no prose-in-boxes).** A diagram's geometry (proportions,
+  grid cells, flow width, pathways, timelines, branching arrows, containment)
+  must encode the structure of the idea. Two or three big rectangles filled
+  with centered phrases are a bullet list in disguise; redraw them so the shape
+  proves the point.
+- **Keep each slide's transcript scannable at once.** On wide viewports
+  (`>= 1120px`), the canvas and transcript sit side by side; keep a slide's
+  total transcript concise enough (about 110 to 190 words across steps) that
+  all steps fit cleanly in the side pane without clipping (`?check` flags
+  transcript overflow).
 - **Build, don't dump.** A diagram with more than four parts arrives in steps,
   in the order the transcript explains them. The finished picture is the last
   step, never the first.
@@ -91,8 +104,10 @@ together.
 - **Code is cut, not retyped.** Code on a slide is a slice of verified code.
   Eliding a body with `…` is fine; changing a line is not. Highlight with
   `data-hl`; never hide code the learner needs to read.
-- **Predict slides stop the lecture.** The question is on the canvas, the
-  answer is the last step, and the transcript asks the learner to commit before
-  advancing.
+- **Predict slides stop the lecture inline.** The question is on the canvas,
+  the answer is `data-step="1"`, and `deck.js` renders an inline scratchpad in
+  the transcript pane so the learner commits to an answer in-browser before
+  revealing Step 1 (with a one-click `"Copy predictions"` summary on the final
+  slide to paste into chat).
 - **Self-contained enough.** No network fonts or scripts are required; the deck
   opens from disk.

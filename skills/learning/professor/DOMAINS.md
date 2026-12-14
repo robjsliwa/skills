@@ -20,13 +20,17 @@ from one and borrows verification from the other.
 
 ## Lens notes
 
-**Engineering.** The lab is code the learner types in their own project; the
-professor's reference solution runs in `build/ref/` first. Figures are
-architecture, state, and sequence pictures. Watch for version drift: date
-every claim about an API.
+**Engineering.** Lectures explain *why* a design rule, protocol, or guarantee
+holds (and where the underlying language, hardware, or runtime leaks) on one
+evolving system case before showing tool setup. Figures use spatial structure
+(architecture, state, sequence, data flow, and memory layout), never generic
+labeled boxes. The lab is code the learner types in their own project; the
+professor's reference solution runs in `build/ref/` first. Watch for version
+drift: date every claim about an API or tool.
 
-**Quantitative.** Derive before you use: every formula on a slide is preceded
-by the case that motivates it and followed by a worked number. Real data beats
+**Quantitative.** Derive before you use: every formula or identity on a slide is
+preceded by the concrete case that motivates it, derived so the algebra or
+relationship makes sense, and followed by a worked number. Real data beats
 toy data when the mission is applied. Notebooks (Python with NumPy, pandas,
 SymPy, matplotlib) are the lab medium unless the learner works in another.
 

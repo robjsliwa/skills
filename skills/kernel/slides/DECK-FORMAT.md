@@ -65,8 +65,8 @@ The template has one of each except the addendum.
 | List | `slide` | `h2`, `ul.points` with stepped `li` | the roadmap, the summary, the lab bridge, a short sequence |
 | Table | `slide` | `h2`, `table` with stepped `tr` | a worked trace, revealed row by row |
 | Code | `slide code` | `h2`, `pre` with `span.hl[data-hl]` groups | the code that makes the model real |
-| Predict | `slide prompt` | `.question`, `.answer[data-step="1"]` | stop and commit before the reveal |
-| Two columns | `slide` | `h2`, `.cols` with two children | before/after, analogy and where it breaks, an example beside the case that is not one |
+| Predict | `slide prompt` | `.question`, `.answer[data-step="1"]` | stop, commit in the auto-rendered inline scratchpad, then reveal |
+| Two columns | `slide` | `h2`, `.cols` with two top-aligned children | before/after, analogy and where it breaks, a sharp contrast |
 | Addendum | `slide addendum` | any | a slide added in office hours, marked as such |
 
 `.big` is a one-line statement in large serif. `.source` is a small credit in
@@ -89,8 +89,10 @@ Inline SVG, `viewBox="0 0 960 H"` (H about 340–400), inside `.fill`. Shapes in
 - Group what one step reveals: `<g data-step="2">` around both the shapes and
   their labels (one group in each layer).
 - Text width: 20px sans is about 10px per character, 17px mono about 10.2px.
-  Check a label fits its box before rendering; the checker reports overlaps,
-  not tight fits.
+  Check a label fits its box before rendering; keep each non-`.hand` `<text>`
+  node to at most 12 words and the entire `<svg>` to at most 48 words so
+  diagrams use spatial structure (proportions, flows, pathways, timelines,
+  graphs) rather than prose in boxes.
 
 Meaning is fixed across the deck: accent is the thing the argument is about,
 green is computed or correct, red is broken or stale, dashed is not built yet.
@@ -113,8 +115,8 @@ has not shown yet.
 | Kind | Means |
 |---|---|
 | structure | missing id, canvas, or transcript; repeated id |
-| overflow | canvas content or a code block is larger than its box |
-| dense | too many words on the canvas |
+| overflow | canvas content, a code block, or the side-pane transcript exceeds its presentation box |
+| dense | too many words on the canvas (32 / 45) or stuffed inside `<svg>` labels (48 total / 12 per label) |
 | steps | a step number with nothing to reveal, or a transcript step with nothing on the canvas |
 | label | SVG text overlapping other text, or running outside its figure or the canvas |
 

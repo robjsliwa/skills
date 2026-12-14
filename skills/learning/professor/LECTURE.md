@@ -6,54 +6,79 @@ It is not a tour of the project and not a report on how the lesson was
 prepared.
 
 The test of a lecture: a learner who read only its transcript, and never
-opened the lab, could explain each of the lesson's concepts to a colleague.
-They could say what it is, why it exists, give an example, and say what it is
-not.
+opened the lab, could explain each of the lesson's concepts *and why it works*
+to a peer at their level: say what goes wrong without it, explain or derive why
+it holds, give a real example, and separate it from its closest lookalike.
 
-The `slides` skill's `deck-template.html` is a complete example of this arc
-(the kitchen timer lesson).
+The `slides` skill's `deck-template.html` shows the baseline HTML slide kinds.
+
+## Two-pass authoring (script before slides)
+
+Never write raw HTML/SVG and lecture prose at the same time; doing both at once
+produces shallow boxes and flashcard paragraphs.
+
+1. **Draft `build/lecture-script.md` first.** Write the lecture as a cohesive
+   1,200 to 1,800 word whiteboard talk across the planned slide headings,
+   carrying every item in `plan.md`'s **Research-to-lecture carryover** and
+   walking one evolving case along the **Transformation spine**. Beneath each
+   heading, write a one-line visual note describing *how layout or geometry
+   encodes the idea* on the canvas. Read it end to end: if a peer at the
+   learner's level would not feel a real insight click, deepen the explanation
+   before touching HTML.
+2. **Compile into `build/lecture.tpl.html` and `lecture.html`.** Translate the
+   script's paragraphs into stepped `<aside class="transcript">` blocks and draw
+   each SVG so its structure carries the visual argument.
 
 ## Explaining a concept
 
-Saying a concept's name is not teaching it. Every concept the plan's concept
-inventory marks `new` (LESSON-PLAN.md) gets all five moves, in this order
-(PEDAGOGY.md sections 5 and 13):
+Saying a concept's name is not teaching it, and neither is a one-line
+dictionary gloss. Every concept the plan marks `new` (LESSON-PLAN.md) gets six
+moves, in this order (PEDAGOGY.md sections 5 and 13):
 
-1. **The need.** The case that goes wrong, or the question that cannot be
-   answered, without it. The learner should want the concept before it has a
-   name.
-2. **What it is.** A definition in plain words, built only from words the
-   learner already has. Then the picture. Then the name, attached to something
-   they now understand.
-3. **An example.** A specific case with real values, and what makes it an
-   example: point at the feature that counts. When one is available, a second
-   example from a different setting, so the learner does not mistake the
-   setting for the concept.
-4. **What it is not.** A near miss: a case that looks like the concept and is
-   not, or the thing it is usually confused with, and the one feature that
-   makes the difference. If the research note lists a common misconception,
-   name it here and correct it.
-5. **The connection.** How it relates to what they already know (the anchor,
-   an earlier lesson's concept) and what it now lets them do.
+1. **The need.** The concrete case that goes wrong, or the question the
+   previous step still cannot answer. The learner should want the concept
+   before it has a name.
+2. **What it is.** A crisp definition built from words and basics the learner
+   already owns, paired with a structured picture, then the name.
+3. **Why it works.** The reason underneath the definition: the derivation
+   behind a formula, the physical or runtime mechanism, the structural pull in
+   a chord or scene, or the principle behind a legal rule. Assertion without a
+   reason is trivia.
+4. **An example.** The running case (with verified values, code, quotes, or
+   measures) transformed by the concept, pointing at the exact feature that
+   counts, plus a brief transfer case when one setting could be mistaken for
+   the concept.
+5. **What it is not.** A realistic near miss or common misconception, why it
+   fails, and the one feature that separates them. Show it in the form that
+   proves the difference (a side-by-side passage, a short code or score
+   contrast, a counterexample row, or a diagram) rather than a generic bullet
+   list.
+6. **The connection.** How it relates to what they already know, how it updates
+   the running case, and what question remains open for the next segment.
 
 A short illustration, from statistics. The need: nine houses sold for about
 $300,000 and one for $4 million, and the average says a typical house costs
 $670,000, which describes none of them. What it is: sort the prices and take
-the middle of the list. The name: that is the median. An example: here,
-about $300,000. What it is not: the mean, which the one mansion drags upward;
-and not "the most common value," which is the mode. The connection: use the
-median when a few extreme values would mislead.
+the middle of the list. The name: that is the median. Why it works: moving the
+top house from $4 million to $40 million leaves the fifth house in the same
+rank, because rank ignores distance. An example: here, about $300,000. What it
+is not: the mean, which the one mansion drags upward; and not "the most common
+value," which is the mode. The connection: use the median when a few extreme
+values would mislead.
 
-Supporting terms get less, but never nothing:
+Supporting terms obey the learner's expertise (`<= 4` `gloss` + `refresh` total):
 
-- A **`gloss`** term (a tool, a library, a standard, an acronym the lecture
-  must mention but is not teaching) gets one clause saying what it is, the
-  first time it is spoken: "pandas, the Python library for working with
-  tables." If the lecture can do without the term, use plain words instead.
-- A **`refresh`** term (the learner already knows it, and today's idea
-  depends on it) gets one sentence of reminder before it is used. Do not
-  skip it because `MISSION.md` says they know the field.
-- A **`known`** term is used freely.
+- **Baseline `"Knows well"` vocabulary is `known` without ceremony.** Never
+  define everyday basics of a field the learner masters (a loop for an
+  experienced programmer, a chord triad for a pianist, a statute citation for a
+  lawyer). Glossary-stuffing basic vocabulary talks down to the learner and
+  crowds out the hard idea.
+- A **`gloss`** term (a tool, library, standard, or source term the lecture
+  must name once) gets one natural clause on first mention. If plain words work
+  without the label, drop the label.
+- A **`refresh`** term (a *specific rule* in a familiar area that today's
+  argument turns on) gets one crisp sentence before the step that relies on it.
+- An earlier lesson's **`known`** term from `GLOSSARY.md` is used freely.
 
 ## The arc
 
@@ -73,19 +98,26 @@ In order. Each line is one slide unless it says otherwise.
 5. **Roadmap.** The two or three questions this lecture answers, in plain
    words, one per concept segment. No new terms: the questions, not their
    answers.
-6. **Concept segments**, one per `new` concept, at most three. Each is two to
-   four slides that make the five moves above:
-   - *What it is*: the picture, built one layer per step, concrete first,
-     the name and the rule on the final step. The first segment's need is
-     usually the hook; later segments open with their own.
-   - *Example and near miss*: two columns, the example and the case that is
-     not one, with the deciding feature revealed last. If an anchor helps,
-     the familiar idea and the new one, and where they differ.
-   - *Concept check*: a predict slide that applies the concept to a case
-     the lecture has not shown. Answer at the last step.
+6. **Concept segments**, one per `new` concept, at most three, threaded along
+   the plan's **Transformation spine** (one evolving case or artifact tracked
+   across the whole lecture). Each segment is two to four slides making the six
+   moves above, **varying slide form to fit the argument** (never repeating the
+   same `box SVG → two-col bullet list → recall check` template three times in
+   a row):
+   - *Model and why it works*: a structured figure (proportions and grids,
+     flows and filters, pathways and cycles, timelines, argument maps, or state
+     graphs) built one layer per step, concrete first, showing *why* the idea
+     holds before naming the rule.
+   - *Sharp near miss*: a concrete contrast (a short code, score, or passage
+     pair, a counterexample row, or an anchor breakdown) revealing the one
+     deciding feature.
+   - *Productive-struggle predict slide*: placed **before** a surprise is
+     revealed or testing **unseen transfer**, never asking the learner to
+     repeat a fact shown on the previous slide. Uses the inline commit box,
+     with the answer and reason on the final step.
 
-   Close each segment with one sentence that says what the learner now has
-   and what it still does not answer; that question opens the next segment.
+   Close each segment by updating the running case and naming the remaining
+   question that opens the next segment.
 7. **Worked example** (one or two slides). One case traced end to end, a row
    or a part per step, with verified values, using the concepts together.
    This is the demonstration the lab will ask them to repeat.
@@ -120,12 +152,27 @@ In order. Each line is one slide unless it says otherwise.
   handled as its status says.
 - **The lecture is not the lab.** No setup instructions, no full listings, no
   troubleshooting. If the learner needs to type it, it is in the lab.
-- **Predict slides: one after the hook, one per concept segment.** A concept
-  check asks the learner to use the idea on a new case. It never asks them
-  to recall a detail of the project.
+- **Visual structure (no prose-in-boxes SVGs).** If an SVG is just two to four
+  rectangles containing centered phrases, it is a bullet list wearing an SVG
+  costume. Redraw it so geometry carries meaning: area or grid cells for
+  proportions and sets, path width or branching for flows and filters, cycles
+  and arrows for pathways and state, timelines or trees for sequences and
+  arguments.
+- **Predict slides: zero spoilers, real transfer, inline commit.** One after
+  the hook and one per concept segment. A predict slide must *precede* the
+  surprise it tests (Productive Failure) or apply the model to an unseen case
+  where the learner can derive the answer from principles already taught (never
+  from unstated tool trivia, and **never from a fact already stated on an
+  earlier slide**). Each predict slide uses `deck.js`'s inline commit
+  scratchpad (copied to chat at the end of the deck) instead of forcing
+  mid-deck window switches.
 - **Activation first.** Slide 2 always recalls the previous lesson (or, for
-  lesson 1, what the learner told you they already know).
-- **No edge cases.** They are in the plan's parking lot.
+  lesson 1, activates the familiar setting from `MISSION.md` where today's
+  problem appears).
+- **Separate incidental trivia from boundary conditions of the idea.** Version
+  history, peripheral options, and minor exceptions go in the plan's parking
+  lot. Boundary conditions that determine whether today's rule actually holds
+  belong in the lecture, once the core case is on screen.
 - **Every number and line of code comes from `build/`.** When the deck quotes
   computed values or code, write it as `build/lecture.tpl.html` and assemble
   it to `lecture.html` with `fact-check`'s `assemble.py` before running the
