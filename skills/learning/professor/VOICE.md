@@ -28,12 +28,16 @@ section 6); decoding a clever sentence is load the learner did not need
    screenshot or a line in a changelog, it is a report: find the idea it was
    pointing at and explain that.
 
-4. **A name is not an explanation.** The first time a term is spoken, the
-   same sentence or the one before it says what the thing is, in words the
-   learner already has. Test: replace the term with "the thing" and read the
-   passage again. If the learner can no longer tell what is being talked
-   about, the passage was leaning on the name. One new term per paragraph
-   at most.
+4. **A name is not an explanation, and fluency is not ignorance.** The first
+   time a *genuinely new* term is spoken, the same sentence or the one before
+   it explains how it works in words and basics the learner already owns. Test:
+   replace the new term with "the thing" and read the passage again; if the
+   reader can no longer tell how it works, the passage was leaning on the
+   label. Conversely, **never insert dictionary glosses for everyday basics of
+   a field listed under `MISSION.md`'s "Knows well"** (do not define a loop for
+   an experienced programmer, a chord for a working musician, or a plaintiff
+   for a lawyer). At most one `new` or `gloss` term per paragraph so prose
+   argues ideas instead of reciting a glossary.
 
 5. **Earn every abstraction.** Show the case that makes the learner want a
    concept before naming it. "Store the cause, compute the effect" comes after
